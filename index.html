@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Las Compras</title>
+<meta name="claude:search" content="Lista de surtido para una tienda de variedades. Se anota por voz o escribiendo qué se está agotando, cuánto queda y cuánto comprar; se marca lo comprado y pasa a un archivo. Interfaz grande y sencilla para celular.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Las Compras">
+<meta name="theme-color" content="#e5638f">
+<style>
+:root{--bg:#fff3f7;--card:#fff;--tx:#3a2430;--mu:#85707a;--ln:#f8dbe6;--pr:#e5638f;--prt:#fff;--al:#b42318;--alb:#fdecea}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--tx);font:17px/1.4 system-ui,sans-serif}
+main{max-width:520px;margin:0 auto;padding:16px 16px 110px}
+h1{font-size:24px;margin:4px 0 2px}.sub{color:var(--mu);margin:0 0 14px}
+button,input,select,a.btn{font:inherit;color:inherit}
+button,a.btn{cursor:pointer;border:1px solid var(--ln);background:var(--card);border-radius:14px;padding:12px 14px;min-height:48px;text-decoration:none;text-align:center}
+button.pri{background:var(--pr);color:var(--prt);border-color:var(--pr);font-weight:700}
+input,select{width:100%;border:1px solid var(--ln);background:var(--card);border-radius:12px;padding:12px;min-height:48px}
+.mic{width:100%;font-size:22px;padding:22px;border-radius:20px}
+.mic.on{background:var(--al);border-color:var(--al);color:var(--card)}
+.row{display:flex;gap:8px}.row>*{flex:1;min-width:0}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:12px;margin:10px 0}
+label{display:block;font-size:14px;color:var(--mu);margin:8px 0 4px}
+.step{display:flex;gap:6px}.step button{width:48px;flex:none;padding:0;font-size:24px}.step input{text-align:center;min-width:0}
+h2{font-size:14px;text-transform:uppercase;letter-spacing:.05em;color:var(--mu);margin:18px 0 6px}
+.item{display:flex;gap:12px;align-items:center}
+.chk{width:48px;height:48px;flex:none;border:3px solid var(--pr);border-radius:14px;font-size:26px;padding:0}
+.info{flex:1;min-width:0;overflow-wrap:anywhere;text-align:left;border:0;background:none;padding:0}
+.info b{display:block}.info small{color:var(--mu)}
+.tag{display:inline-block;background:var(--alb);color:var(--al);border-radius:8px;padding:0 8px;font-size:13px;font-weight:700}
+.x{width:48px;flex:none;padding:0}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--ln);padding:8px 8px calc(8px + env(safe-area-inset-bottom))}
+nav div{max-width:520px;margin:0 auto;display:flex;gap:8px}nav button{flex:1;min-width:0;padding:6px 2px;font-size:13px}
+nav button.act{background:var(--pr);color:var(--prt);border-color:var(--pr);font-weight:700}
+#toast{position:fixed;left:16px;right:16px;bottom:88px;max-width:488px;margin:0 auto;background:var(--tx);color:var(--bg);border-radius:14px;padding:10px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+#toast button{background:transparent;color:inherit;border-color:currentColor;min-height:40px;padding:6px 12px}
+.empty{text-align:center;color:var(--mu);padding:30px 10px}
+header{position:relative;text-align:center;margin-bottom:14px}
+.logo{display:flex;align-items:center;justify-content:center;gap:8px;font:700 34px/1 Fredoka,system-ui,sans-serif;letter-spacing:.01em}
+.logo svg{width:46px;height:46px;flex:none}.logo b{color:var(--pr)}
+#biz{margin:4px 0 0;color:var(--mu);font-weight:600;overflow-wrap:anywhere}
+#gear{position:absolute;right:-6px;top:-8px;border:0;background:none;width:44px;min-height:44px;padding:0;font-size:20px}
+#exit{position:absolute;left:-6px;top:-8px;border:0;background:none;padding:0;width:44px;min-height:48px;font-size:12px;color:var(--mu)}#exit svg{display:block;margin:2px auto 0;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:400px){.logo{font-size:29px;gap:6px}.logo svg{width:38px;height:38px}}
+header h1{margin:14px 0 2px}header .sub{margin:0}
+.themes{display:flex;flex-wrap:wrap;gap:10px}
+.themes button,.themes label{width:52px;height:52px;min-height:0;margin:0;border-radius:50%;border:3px solid var(--ln);padding:0;position:relative;overflow:hidden;cursor:pointer}
+.themes .sel{border-color:var(--tx);box-shadow:0 0 0 3px var(--card) inset}
+.themes label{display:grid;place-items:center;font-size:24px}.themes input{position:absolute;inset:0;opacity:0;padding:0}
+.vr{border:1px solid var(--ln);border-radius:14px;padding:8px;margin-top:8px}
+.vr .top{display:flex;gap:6px}.vr .top input{min-width:0}
+.line{display:flex;gap:12px;align-items:center;padding:6px 0}.line+.line{border-top:1px solid var(--ln)}
+.card>.name{display:block;margin-bottom:2px}
+.bar{height:14px;border-radius:9px;background:var(--ln);overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:var(--pr);transition:width .3s}
+.ico{width:30px;height:30px;vertical-align:-6px;margin-right:10px;fill:currentColor;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@700&display=swap">
+</head>
+<body>
+<main>
+<header>
+<button id="gear" aria-label="Personalizar">⚙️</button>
+<button id="exit" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H5v16h4M15 8l4 4-4 4M19 12H9"/></svg>Salir</button>
+<div class="logo" role="img" aria-label="Las Compras">
+<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M16 17v-3a8 8 0 0 1 16 0v3" fill="none" stroke="var(--pr)" stroke-width="4" stroke-linecap="round"/><path d="M9 16h30l-2.4 23.5a5 5 0 0 1-5 4.5H16.4a5 5 0 0 1-5-4.5z" fill="var(--pr)"/><path d="M17 29.5l5 5 9.5-10" fill="none" stroke="var(--prt)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<span><b>Las</b> Compras</span></div>
+<p id="biz"></p>
+<h1 id="title"></h1>
+<p class="sub" id="sub"></p>
+</header>
+
+<form class="card" id="auth" hidden>
+  <label for="user" style="margin-top:0">Usuario</label><input id="user" autocomplete="username" autocapitalize="none" required>
+  <label for="pw">Contraseña</label><input id="pw" type="password" autocomplete="current-password" required>
+  <button class="pri" style="width:100%;margin-top:14px">Entrar</button>
+</form>
+<form class="card" id="newpass" hidden>
+  <label for="pw1" style="margin-top:0">Nueva contraseña</label><input id="pw1" type="password" autocomplete="new-password" required>
+  <label for="pw2">Repítela</label><input id="pw2" type="password" autocomplete="new-password" required>
+  <button class="pri" style="width:100%;margin-top:14px">Guardar</button>
+</form>
+<p class="card" id="amsg" role="alert" hidden></p>
+<p class="sub" id="net" style="text-align:center;font-size:14px" hidden>Sin conexión: se guardará cuando vuelva internet</p>
+
+<form class="card" id="setup" hidden>
+  <label for="bizIn" style="margin-top:0">Nombre del negocio</label><input id="bizIn" maxlength="40" autocomplete="organization" placeholder="Ej: Variedades Coco">
+  <label for="whoIn">¿Cómo te llamas?</label><input id="whoIn" maxlength="20" autocomplete="given-name" placeholder="Ej: Joana">
+  <label>¿Cuál es tu color favorito?</label><div class="themes" id="themes"></div>
+  <button class="pri" style="width:100%;margin-top:14px">Listo</button>
+  <div id="extra" hidden>
+    <div id="cloud" hidden>
+      <label>Enlace del mostrador (para que te anoten)</label>
+      <div class="row"><button type="button" id="lcopy">Copiar enlace</button><button type="button" id="lnew">Cambiar enlace</button></div>
+    </div>
+    <button type="button" id="backup" style="width:100%;margin-top:8px">Descargar copia de mi lista</button>
+    <button type="button" id="out" style="width:100%;margin-top:8px" hidden>Cerrar sesión</button>
+  </div>
+</form>
+
+<section id="vAdd">
+  <button class="pri mic" id="mic"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="2" width="7" height="12" rx="3.5"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8.5 22h7" fill="none"/></svg>Hay que comprar</button>
+  <p class="sub" id="hint" style="text-align:center;margin:8px 0">Pulsa el micrófono y di, por ejemplo: “esmalte blanco, quedan 3, comprar 9”</p>
+  <p id="vmsg" class="card" role="alert" hidden></p>
+  <div class="row"><input id="free" placeholder="…o escríbelo aquí" enterkeyhint="done" aria-label="Escribe lo que hay que comprar"><button id="go" style="flex:0 0 76px">Listo</button></div>
+  <form class="card" id="form" hidden>
+    <label for="name">Producto</label><input id="name" autocomplete="off">
+    <p class="sub" id="note" style="margin:8px 0 0;font-size:14px" hidden></p>
+    <div id="rows"></div>
+    <button type="button" id="more" style="width:100%;margin-top:8px">+ Otro tono, talla o referencia</button>
+    <label for="cat">Sección</label><select id="cat"></select>
+    <div class="row" style="margin-top:12px"><button type="button" id="cancel">Cancelar</button><button class="pri">Guardar</button></div>
+  </form>
+  <div id="queue" class="sub" style="text-align:center"></div>
+</section>
+
+<section id="vList" hidden>
+  <div class="row"><a class="btn" id="wa" target="_blank" rel="noopener">Enviar por WhatsApp</a><button id="copy">Copiar lista</button></div>
+  <div class="card" id="prog" hidden><b id="ptext"></b><div class="bar"><i id="pbar"></i></div></div>
+  <div id="list"></div>
+  <button id="bell" style="width:100%">🔔 Avisarme en el celular lo que falta</button>
+</section>
+
+<section id="vDone" hidden><div id="done"></div></section>
+
+<section id="vStock" hidden>
+  <form class="card" id="login" hidden>
+    <p style="margin:0">Entra una sola vez con tu correo y clave de Ordena.</p>
+    <label for="mail">Correo</label><input id="mail" type="email" autocomplete="username" required>
+    <label for="pass">Clave</label><input id="pass" type="password" autocomplete="current-password" required>
+    <button class="pri" style="width:100%;margin-top:12px">Entrar</button>
+  </form>
+  <div id="stock" hidden>
+    <button class="pri mic" id="mic2">🎤 ¿Qué quieres consultar?</button>
+    <input id="q" style="margin-top:8px" placeholder="…o escribe: esmalte blanco novia" aria-label="Buscar producto" enterkeyhint="search">
+    <p class="sub" id="when" style="margin:8px 0 0;font-size:14px"></p>
+    <div id="res"></div>
+    <button id="reload" style="width:100%">Actualizar inventario</button>
+  </div>
+  <p class="empty" id="smsg" hidden></p>
+</section>
+</main>
+<div id="toast" hidden><span id="tmsg"></span><button id="undo">Deshacer</button></div>
+<nav hidden><div>
+  <button data-v="vAdd">✏️ Anotar</button>
+  <button data-v="vList">🛒 Por comprar <span id="n"></span></button>
+  <button data-v="vStock">📦 Lo que hay</button>
+  <button data-v="vDone">✅ Comprado</button>
+</div></nav>
+<script src="config.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const KEY='las-compras-v1';
+// Cambiar a true cuando Ordena esté definido: activa la sección "Lo que hay"
+const ORDENA=false;
+let S={items:[],day:''};
+try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&Array.isArray(d.items))S=d}catch(e){}
+function save(){changed();setTimeout(notify,0);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('⚠️ Este navegador no está guardando la lista')}}
+
+const CATS=[['Uñas',/esmalte|uña|lima|removedor|acriilic|acrilic/],['Maquillaje',/labial|maquillaje|polvo|base|rubor|pestañ|delineador|sombra|corrector|brillo|cejas|brocha/],['Cabello',/shampoo|champu|capilar|cabello|tinte|keratina|acondicionador|cepillo|peinilla|moña|balaca|gel\b|cera\b/],['Piel',/crema|locion|loción|serum|sérum|protector|facial|jabon|jabón|mascarilla|desodorante|perfume/],['Ropa y gorras',/camis|blusa|pantalon|pantalón|jean|media|ropa|vestido|brasier|panty|boxer|bóxer|gorra|short|falda|buzo|pijama/],['Bolsos y carteras',/bolso|cartera|billetera|morral|maleta|canguro|monedero/],['Bisutería y relojes',/arete|collar|pulsera|anillo|cadena|reloj|bisuter|topo|candonga/],['Regalos y peluches',/peluche|globo|bolsa de regalo|bolsas de regalo|regalo|moño|vela|empaque/],['Termos',/termo|botella|vaso|mug|pocillo/],['Papelería e impresión',/papel|resma|tinta|toner|tóner|opalina|adhesivo|cuaderno|lapicero|lapiz|lápiz|marcador|cartulina|colbon|cinta|sobre/]];
+const catOf=t=>(CATS.find(c=>c[1].test(t.toLowerCase()))||['Otros'])[0];
+[...CATS.map(c=>c[0]),'Otros'].forEach(c=>$('cat').add(new Option(c,c)));
+
+const W={cero:0,un:1,uno:1,una:1,dos:2,tres:3,cuatro:4,cinco:5,seis:6,siete:7,ocho:8,nueve:9,diez:10,once:11,doce:12,trece:13,catorce:14,quince:15,'dieciséis':16,dieciseis:16,diecisiete:17,dieciocho:18,diecinueve:19,veinte:20,veinticinco:25,treinta:30,cuarenta:40,cincuenta:50,cien:100};
+const NUM='(\\d+|'+Object.keys(W).sort((a,b)=>b.length-a.length).join('|')+')(?![\\p{L}\\d])';
+const val=x=>/^\d/.test(x)?+x:W[x.toLowerCase()];
+const re=s=>new RegExp('(?<![\\p{L}\\d])(?:'+s+')','iu');
+
+// Tonos, tallas o referencias con sus cantidades, en cualquier orden:
+// "3 del tono 2 y 4 del tono 4" · "tono 2 comprar 3, tono 4 comprar 4" · "quedan 3 comprar 6 en tono 2, 3 y 5"
+const KW='(tonos?|tallas?|referencias?|ref|color(?:es)?)(?![\\p{L}])';
+const STOP='(?:quedan?|comprar|compra|surtir|pedir|traer|hay|tengo|no|se|y|de|del|en|el|la|cada|unidad(?:es)?|porque|m[aá]s|tonos?|tallas?|referencias?|ref|colore?s?)(?![\\p{L}])';
+function multi(t){
+  const at=(r,i)=>{const x=new RegExp(r,'iuy');x.lastIndex=i;return x.exec(t)};
+  const SEP='\\s*(?:,\\s*)?(?:y\\s+)?';
+  const QTY=NUM+'(\\s+(?:docenas?|cajas?|paquetes?|resmas?)(?![\\p{L}]))?(\\s+unidad(?:es)?(?![\\p{L}]))?(\\s+m[aá]s(?![\\p{L}]))?';
+  const LINK='\\s+(?:(?:de|del|en)\\s+)?(?:(?:el|la|cada)\\s+)?'+KW;
+  const WORD='(?!'+STOP+'|'+NUM+')[\\p{L}]+';
+  const VAL='(?:n[uú]mero\\s+)?(?<v>doble cero|'+NUM+'|'+WORD+'(?:\\s+'+WORD+')*)';
+  const scan=new RegExp('(?<![\\p{L}\\d])(?:(hay que\\s+(?:comprar|surtir|pedir|traer)|comprar|compra|surtir|pedir|traer)|(quedan?|tengo|hay(?!\\s+que))|(no\\s+(?:me\\s+)?(?:quedan?|hay)|se\\s+(?:me\\s+)?(?:acab(?:ó|o|aron)|agot(?:ó|o|aron)))|'+KW+'|'+QTY+')(?![\\p{L}])','giu');
+  const events=[];let mode=null,m,first=null;
+  const norm=v=>/^doble cero$/i.test(v)?'00':/^\d/.test(v)?v:(W[v.toLowerCase()]??v);
+  while((m=scan.exec(t))){
+    let event=null;
+    if(m[1])mode='buy';
+    else if(m[2])mode='left';
+    else if(m[3])event={qty:0,mode:'left'};
+    else if(m[4]){
+      let kind=m[4].toLowerCase().replace(/(e?s)$/,'').replace(/^colo$/,'color');
+      let v=at('\\s*'+VAL,scan.lastIndex);if(!v)continue;
+      const refs=[];
+      while(v){
+        const value=norm(v.groups.v);refs.push(kind[0].toUpperCase()+kind.slice(1)+' '+value);scan.lastIndex=v.index+v[0].length;
+        v=at(SEP+'(?!'+NUM+'(?:\\s+unidad|\\s+m[aá]s|'+LINK+'))'+VAL,scan.lastIndex);
+      }
+      event={refs};
+    }else{
+      const n=val(m[5])+(m[6]?' '+m[6].trim():'');
+      const linked=!!at(LINK,scan.lastIndex);
+      if(!mode&&!m[7]&&!m[8]&&!linked)continue;   // número que hace parte del nombre
+      event={qty:n,mode:m[8]?'buy':mode||'buy'};
+    }
+    if(first===null)first=m.index;
+    if(event)events.push(event);
+  }
+  if(!events.some(e=>e.refs)||!events.some(e=>e.qty!==undefined))return null;
+  const refFirst=!!events[0].refs,rows=[];let waiting=[],group=[];
+  const row=ref=>rows.find(r=>r.ref===ref)||rows[rows.push({ref,left:null,buy:null})-1];
+  for(const e of events){
+    if(e.refs){
+      group=e.refs.map(row);
+      waiting.forEach(q=>group.forEach(r=>r[q.mode]=q.qty));waiting=[];
+    }else if(refFirst)group.forEach(r=>r[e.mode]=e.qty);
+    else waiting.push(e);
+  }
+  waiting.forEach(q=>group.forEach(r=>r[q.mode]=q.qty));
+  let name=t.slice(0,first).replace(/[\s,:]+$/,'').trim().replace(/^(?:(?:el|la|los|las|un|una)\s+)+/i,'').replace(/(?:,?\s+(?:porque|y|de|del|en|el|la|cada))+$/i,'');
+  if(!name)return null;
+  return{name:name[0].toUpperCase()+name.slice(1),left:null,buy:null,ref:'',rows};
+}
+function parse(text){
+  let t=' '+text.trim().replace(/[.!¡]+/g,' ')+' ',left=null,buy=null,m;
+  const several=multi(t.trim());if(several)return several;
+  const take=r=>{const x=t.match(r);if(x)t=t.replace(x[0],' ');return x};
+  // cantidad a comprar: "comprar 7", "traer dos docenas", "7 más"
+  if((m=take(re('(?:hay que\\s+)?(?:comprar|compra|pedir|traer|surtir)\\s+(?!(?:un|una)\\s+(?!unidad|docena|caja|paquete))'+NUM+'(\\s+(?:docenas?|cajas?|paquetes?|resmas?))?(?:\\s+unidad(?:es)?)?(?:\\s+m[aá]s)?'))))buy=val(m[1])+(m[2]?' '+m[2].trim():'');
+  else if((m=take(re(NUM+'\\s+(?:unidad(?:es)?\\s+)?m[aá]s(?![\\p{L}])'))))buy=val(m[1]);
+  if(take(re('(?:ya\\s+)?(?:no\\s+(?:me\\s+)?(?:quedan?|hay)|se\\s+(?:me\\s+)?(?:acab(?:ó|o|aron)|agot(?:ó|o|aron)))(?:\\s+nada)?(?![\\p{L}])')))left=0;
+  else if((m=take(re('(?:porque\\s+)?(?:(?:s[oó]lo|solamente)\\s+)?(?:me\\s+)?(?:quedan?|hay(?!\\s+que)|tengo)\\s+(?:(?:s[oó]lo|solamente|como)\\s+)?'+NUM+'(?:\\s+unidad(?:es)?)?'))))left=val(m[1]);
+  t=t.replace(re('(?:hay que\\s+(?:comprar|surtir|pedir|traer)|por\\s+(?:comprar|surtir)|comprar|surtir)(?![\\p{L}])'),' ');
+  let ref='';
+  const v=take(re('(?:en\\s+)?(?:(?:el|la|los|las)\\s+)?(?:tonos?|tallas?|color(?:es)?|referencias?|ref)(?![\\p{L}]).*$'));
+  if(v){ref=v[0].replace(/^(?:en\s+)?(?:(?:el|la|los|las)\s+)?/i,'').replace(/\s*,[\s,]*/g,', ').replace(/\s+/g,' ').replace(/[\s,:]+$/,'');ref=ref[0].toUpperCase()+ref.slice(1)}
+  t=t.replace(/\s*,[\s,]*/g,', ').replace(/\s+/g,' ').replace(/^[\s,:]+|[\s,:]+$/g,'').replace(/(?:,?\s+(?:porque|y|de|en))+$/i,'');
+  t=t.replace(/^(?:(?:el|la|los|las|un|una|unos|unas)\s+)+/i,'');
+  return{name:t?t[0].toUpperCase()+t.slice(1):'',left,buy,ref};
+}
+
+let pending=[],editId=null;
+function stepper(cls,label,value){
+  const box=el('div'),st=el('div','step'),i=el('input',cls);
+  i.inputMode='numeric';i.placeholder='?';i.value=value??'';i.setAttribute('aria-label',label);
+  const b=(t,d)=>{const x=el('button','',t);x.type='button';x.onclick=()=>i.value=Math.max(0,(parseInt(i.value)||0)+d);return x};
+  st.append(b('−',-1),i,b('+',1));box.append(el('label','',label),st);return box;
+}
+function addRow(ref,left,buy){
+  const v=el('div','vr'),top=el('div','top'),r=el('input','ref'),x=el('button','x','✕'),q=el('div','row');
+  r.placeholder='Tono, color, talla o referencia';r.value=ref||'';r.autocomplete='off';r.setAttribute('aria-label',r.placeholder);
+  x.type='button';x.setAttribute('aria-label','Quitar fila');x.onclick=()=>{v.remove();if(!$('rows').children.length)addRow()};
+  top.append(r,x);q.append(stepper('left','Quedan',left),stepper('buy','Comprar',buy));v.append(top,q);$('rows').append(v);return r;
+}
+$('more').onclick=()=>addRow().focus();
+// "Tono 2, 3 y 5" -> una fila por cada uno
+function split(ref){
+  const m=(ref||'').match(/^(tono|talla|color|referencia|ref)(?:e?s)?\s+(.+)$/i);
+  if(!m)return[ref||''];
+  return m[2].split(/\s*,\s*|\s+y\s+/i).filter(Boolean).map(x=>m[1][0].toUpperCase()+m[1].slice(1).toLowerCase()+' '+x);
+}
+function openForm(p){
+  $('form').hidden=false;
+  $('name').value=p.name;$('rows').textContent='';
+  const refs=editId?[p.ref||'']:p.rows?[]:split(p.ref);
+  if(p.rows&&!editId)p.rows.forEach(r=>addRow(r.ref,r.left,r.buy));else refs.forEach(r=>addRow(r,p.left,p.buy));
+  const q=[p.left!=null?'quedan '+p.left:'',p.buy!=null?'comprar '+p.buy:''].filter(Boolean).join(' y ');
+  $('note').hidden=!(refs.length>1&&q);$('note').textContent='Puse “'+q+'” en cada uno. Revisa las cantidades.';
+  if(p.rows&&!editId&&p.rows.length>1&&p.rows.every(r=>r.left===p.rows[0].left&&r.buy===p.rows[0].buy)){$('note').hidden=false;$('note').textContent='Puse la misma cantidad en cada uno. Revísala.'}
+  $('cat').value=p.cat||catOf(p.name);
+  $('queue').textContent=pending.length?'Después de guardar siguen '+pending.length+' más':'';
+  $('form').scrollIntoView({block:'nearest'});
+}
+function fromText(text){
+  const parts=text.split(/\s*(?:;|\n|(?<![\p{L}])(?:y\s+)?(?:tambi[eé]n|siguiente)(?![\p{L}]))\s*/iu).map(s=>s.trim()).filter(Boolean).map(parse);
+  if(!parts.length)return;
+  editId=null;pending=parts.slice(1);openForm(parts[0]);
+}
+function closeForm(){editId=null;$('queue').textContent='';if(pending.length)openForm(pending.shift());else{$('form').hidden=true;$('free').value=''}}
+$('go').onclick=()=>fromText($('free').value);
+$('free').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();fromText($('free').value)}};
+$('cancel').onclick=closeForm;
+$('name').oninput=()=>$('cat').value=catOf($('name').value);
+$('form').onsubmit=e=>{
+  e.preventDefault();
+  const name=$('name').value.trim();if(!name){$('name').focus();return}
+  let rows=[...document.querySelectorAll('.vr')].map(v=>({ref:v.querySelector('.ref').value.trim(),left:v.querySelector('.left').value.trim(),buy:v.querySelector('.buy').value.trim()}));
+  const filled=rows.filter(r=>r.ref||r.left!==''||r.buy!=='');rows=filled.length?filled:rows.slice(0,1);
+  const was=editId;let merged=false;
+  rows.forEach((r,n)=>{
+    const d={name,cat:$('cat').value,...r},mine=was&&n===0;
+    const old=S.items.find(i=>mine?i.id===was:!i.done&&full(i).toLowerCase()===full(d).toLowerCase());
+    if(old){
+      if(!mine){merged=true;if(d.left==='')d.left=old.left;if(d.buy==='')d.buy=old.buy}
+      Object.assign(old,d);
+    }else S.items.push({id:Date.now()+''+Math.random().toString(36).slice(2,6),done:null,...d});
+  });
+  save();render();closeForm();
+  toast(merged&&!was?'Ya estaba en la lista: la actualicé':'✔ Guardado');
+  if(was)show('vList');
+};
+
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let rec=null;
+function listen(btn,input,done,fail){
+  if(rec){rec.stop();return}
+  if(!SR){fail('sin-soporte');return}
+  const r=new SR(),label=btn.innerHTML;r.lang='es-CO';r.interimResults=true;
+  let said='',bad=false,quiet;
+  // termina solo tras una pausa, sin esperar el tiempo largo del celular
+  const wait=ms=>{clearTimeout(quiet);quiet=setTimeout(()=>r.stop(),ms)};
+  r.onaudiostart=()=>{btn.textContent='🔴 Habla ya';navigator.vibrate&&navigator.vibrate(60)};
+  r.onresult=e=>{said=[...e.results].map(x=>x[0].transcript).join(' ');input.value=said;wait(1800)};
+  r.onerror=e=>{if(e.error!=='aborted'){bad=true;fail(e.error)}};
+  r.onend=()=>{clearTimeout(quiet);rec=null;btn.classList.remove('on');btn.innerHTML=label;if(said)done(said);else if(!bad)fail('no-speech')};
+  try{r.start();rec=r;btn.classList.add('on');btn.textContent='Espera…'}catch(e){fail('no-inicio')}
+}
+const WHY={'not-allowed':'El micrófono está bloqueado para esta página.','service-not-allowed':'Este celular no permite dictar aquí.','sin-soporte':'Este navegador no permite dictar.','audio-capture':'No encontré el micrófono.','network':'El dictado necesita internet.','no-speech':'No te escuché. Intenta otra vez.'};
+function noVoice(input,code){
+  $('vmsg').textContent=(WHY[code]||'El dictado no arrancó.')+' Puedes tocar el cuadro y usar el 🎤 del teclado. (código: '+code+')';
+  $('vmsg').hidden=false;input.focus();
+}
+$('mic').onclick=()=>{$('vmsg').hidden=true;listen($('mic'),$('free'),fromText,c=>noVoice($('free'),c))};
+
+let undoFn=null,tt;
+function toast(msg,undo){clearTimeout(tt);$('tmsg').textContent=msg;undoFn=undo||null;$('undo').hidden=!undo;$('toast').hidden=false;tt=setTimeout(()=>$('toast').hidden=true,undo?6000:2500)}
+$('undo').onclick=()=>{undoFn&&undoFn();save();render();$('toast').hidden=true};
+
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+const qty=i=>[i.left!==''?'Quedan '+i.left:'',i.buy!==''?'Comprar '+i.buy:''].filter(Boolean).join(' · ');
+const full=i=>i.name+(i.ref?' · '+i.ref:'');
+const open=()=>S.items.filter(i=>!i.done);
+function listText(){
+  let out='🛒 Las compras'+(S.biz?' de '+S.biz:'')+'\n';
+  groups(open()).forEach(([c,l])=>{out+='\n*'+c+'*\n';l.forEach(i=>out+='• '+full(i)+(qty(i)?' ('+qty(i).toLowerCase()+')':'')+'\n')});
+  return out;
+}
+function groups(list){const g={};list.forEach(i=>(g[i.cat]=g[i.cat]||[]).push(i));return Object.entries(g).sort((a,b)=>a[0].localeCompare(b[0]))}
+
+function render(){
+  const o=open();renderProgress();
+  $('n').textContent=o.length?'('+o.length+')':'';
+  $('sub').textContent=o.length?'Tienes '+o.length+(o.length===1?' cosa pendiente':' cosas pendientes'):'No tienes nada pendiente';
+  const L=$('list');L.textContent='';
+  if(!o.length)L.append(el('p','empty','Lista vacía 🎉'));
+  groups(o).forEach(([c,l])=>{
+    L.append(el('h2','',c));
+    const same={};l.forEach(i=>{const k=i.name.toLowerCase();(same[k]=same[k]||[]).push(i)});
+    Object.values(same).sort((a,b)=>b.some(i=>i.left==='0')-a.some(i=>i.left==='0')).forEach(items=>{
+      const card=el('div','card'),many=items.length>1||!!items[0].ref;
+      if(many)card.append(el('b','name',items[0].name));
+      items.forEach(i=>{
+        const row=el('div','line'),chk=el('button','chk'),info=el('button','info');
+        chk.setAttribute('aria-label','Ya compré '+full(i));
+        chk.onclick=()=>{chk.textContent='✓';i.done=Date.now();save();render();toast('Comprado: '+full(i),()=>i.done=null)};
+        const t=el('b','',many?(i.ref||'Sin especificar'):i.name);if(many)t.style.color='var(--pr)';
+        info.append(t);
+        if(i.left==='0')info.append(el('span','tag','AGOTADO'),' ');
+        info.append(el('small','',[qty(i),i.by?'anotó '+i.by:''].filter(Boolean).join(' · ')||'Toca para poner cantidades'));
+        info.onclick=()=>{pending=[];editId=i.id;show('vAdd');openForm(i)};
+        row.append(chk,info);card.append(row);
+      });
+      L.append(card);
+    });
+  });
+  const D=$('done');D.textContent='';
+  const done=S.items.filter(i=>i.done).sort((a,b)=>b.done-a.done);
+  if(!done.length)D.append(el('p','empty','Aquí queda lo que ya compraste'));
+  done.forEach(i=>{
+    const row=el('div','card item'),info=el('div','info'),again=el('button','','Pedir otra vez'),del=el('button','x','🗑️');
+    info.append(el('b','',full(i)),el('small','',new Date(i.done).toLocaleDateString('es-CO',{day:'numeric',month:'short'})));
+    again.onclick=()=>{const d=i.done,l=i.left,b=i.buy;i.done=null;i.left='';save();render();toast('Volvió a la lista',()=>{i.done=d;i.left=l;i.buy=b})};
+    del.setAttribute('aria-label','Borrar '+i.name);
+    del.onclick=()=>{const k=S.items.indexOf(i);S.items.splice(k,1);save();render();toast('Borrado',()=>S.items.splice(k,0,i))};
+    row.append(info,again,del);D.append(row);
+  });
+  if(done.length>1){
+    const all=el('button','','Borrar todo lo comprado');all.style.width='100%';
+    all.onclick=()=>{const before=S.items;S.items=open();save();render();toast('Historial borrado',()=>S.items=before)};
+    D.append(all);
+  }
+  $('wa').href='https://wa.me/?text='+encodeURIComponent(listText());
+}
+function progress(){
+  const o=open(),today=new Date().toDateString(),got=S.items.filter(i=>i.done&&new Date(i.done).toDateString()===today).length,total=got+o.length;
+  return{o,got,total};
+}
+function missing(o){const n=o.slice(0,6).map(full).join(', ');return o.length>6?n+' y '+(o.length-6)+' más':n}
+const canNotify=()=>'Notification'in window&&'serviceWorker'in navigator;
+async function notify(){
+  if(!canNotify()||Notification.permission!=='granted'||!S.notify)return;
+  try{
+    const reg=await navigator.serviceWorker.ready,{o,got,total}=progress(),who=S.who?S.who+', ':'';
+    await reg.showNotification(o.length?who+'te falta '+o.length+' · llevas '+got+' de '+total:who+'¡compraste todo! 🎉',{body:o.length?missing(o):'Tu lista quedó vacía',tag:'qcompras'});
+  }catch(e){}
+}
+function renderProgress(){
+  const{o,got,total}=progress();
+  $('prog').hidden=!total;
+  $('ptext').textContent=o.length?'Hoy llevas '+got+' de '+total+(o.length===1?' · falta 1':' · faltan '+o.length):'¡Compraste todo! '+got+' de '+total+' 🎉';
+  $('pbar').style.width=(total?got/total*100:0)+'%';
+  $('bell').hidden=(API?S.sub:S.notify)&&canNotify()&&Notification.permission==='granted';
+}
+$('bell').onclick=async()=>{
+  if(!canNotify()){toast('Este navegador no permite avisos');return}
+  if(await Notification.requestPermission()!=='granted'){toast('Los avisos están bloqueados en este celular');return}
+  if(API){try{if(!await subscribe()){toast('Este navegador no permite avisos. En iPhone, agrégala a la pantalla de inicio.');return}S.sub=true}catch(e){toast('No se pudieron activar los avisos');return}}
+  S.notify=true;save();renderProgress();notify();toast('Avisos activados 🔔');
+};
+if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+$('copy').onclick=()=>navigator.clipboard.writeText(listText()).then(()=>toast('Lista copiada'),()=>toast('No se pudo copiar'));
+const THEMES={rosa:['Rosa','#e5638f','#fff3f7','#3a2430','#fff','#85707a','#f8dbe6'],fucsia:['Fucsia','#c2255c','#fff5f8','#2a1b22','#fff','#7a646d','#f3d9e3'],morado:['Morado','#7048b6','#f8f5fd','#211a2e','#fff','#6b6280','#e6dcf5'],azul:['Azul','#1d5fd1','#f3f7fd','#14203a','#fff','#5c6b85','#d9e4f5'],verde:['Verde','#0f766e','#f4f8f6','#14231f','#fff','#5b6e68','#d8e6e1'],blanco:['Blanco','#222222','#ffffff','#1a1a1a','#fff','#6b6b6b','#e4e4e4'],negro:['Negro','#f2f2f2','#0e0e0f','#f4f4f4','#1b1b1d','#a3a3a8','#333336']};
+const dark=h=>{const n=parseInt(h.slice(1),16);return((n>>16)*299+(n>>8&255)*587+(n&255)*114)/1000<150};
+function paint(){
+  const own=/^#[0-9a-f]{6}$/i.test(S.theme)?S.theme:null;
+  const t=THEMES[own?'blanco':S.theme]||THEMES.rosa,pr=own||t[1],st=document.documentElement.style;
+  [['--pr',pr],['--bg',t[2]],['--tx',t[3]],['--card',t[4]],['--mu',t[5]],['--ln',t[6]],['--prt',dark(pr)?'#fff':'#111'],['--al',S.theme==='negro'?'#ff9a8f':'#b42318'],['--alb',S.theme==='negro'?'#3a1f1c':'#fdecea']].forEach(([k,v])=>st.setProperty(k,v));
+  st.colorScheme=S.theme==='negro'?'dark':'light';
+  document.querySelector('meta[name=theme-color]').content=pr;
+  document.querySelectorAll('.themes [data-t]').forEach(b=>b.classList.toggle('sel',b.dataset.t===(own?'own':S.theme||'rosa')));
+}
+Object.entries(THEMES).forEach(([k,t])=>{const b=el('button');b.type='button';b.dataset.t=k;b.title=t[0];b.setAttribute('aria-label',t[0]);b.style.background=k==='negro'?'#0e0e0f':k==='blanco'?'#fff':t[1];b.onclick=()=>{S.theme=k;save();paint()};$('themes').append(b)});
+{const l=el('label','','🎨'),c=el('input');l.dataset.t='own';l.title='Otro color';c.type='color';c.value='#e8590c';c.setAttribute('aria-label','Otro color');c.oninput=()=>{S.theme=c.value;save();paint()};l.append(c);$('themes').append(l)}
+let view='vAdd';
+function header(){
+  $('exit').hidden=!(API&&S.token);
+  $('sub').hidden=!S.ready;document.querySelector('nav').hidden=!S.ready;
+  $('biz').textContent=S.biz?'de '+S.biz:'';
+  $('title').textContent=view==='vAdd'?'Hola'+(S.who?', '+S.who:'')+' 👋':view==='vList'?'Por comprar':view==='vStock'?'Lo que hay':'Ya comprado';
+}
+function setup(open){
+  $('setup').hidden=!open;
+  $('extra').hidden=!S.ready;$('cloud').hidden=$('out').hidden=!API;
+  if(open){$('bizIn').value=S.biz||'';$('whoIn').value=S.who||'';['vAdd','vList','vStock','vDone'].forEach(x=>$(x).hidden=true);scrollTo(0,0)}
+  else show(view);
+}
+$('gear').onclick=()=>setup($('setup').hidden);
+$('setup').onsubmit=e=>{e.preventDefault();S.biz=$('bizIn').value.trim();S.who=$('whoIn').value.trim();S.ready=true;save();setup(false)};
+
+function show(v){
+  view=v;$('setup').hidden=true;
+  ['vAdd','vList','vStock','vDone'].forEach(x=>$(x).hidden=x!==v);
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('act',b.dataset.v===v));
+  header();
+  if(v==='vStock')Inv.open();
+  scrollTo(0,0);
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.v));
+/* ---------- Lo que hay: solo lectura del inventario de Ordena ---------- */
+const Inv=(()=>{
+  const URL_='https://tlyqufnddcankzlzvbvo.supabase.co',PUB='sb_publishable_d74r8GO9SxEq5gX9Lmihog_vtgCmI29';
+  let sb=null,prods=null,busy=false;
+  const chk=r=>{if(r.error)throw r.error;return r.data};
+  const msg=t=>{$('smsg').textContent=t;$('smsg').hidden=!t};
+  async function pages(q){let out=[],from=0;for(;;){const l=chk(await q().range(from,from+999));out=out.concat(l);if(l.length<1000)return out;from+=1000}}
+  async function load(){
+    if(busy)return;busy=true;msg('Cargando inventario…');
+    try{
+      if(!sb){
+        if(!window.supabase)throw new Error('sin-libreria');
+        sb=window.supabase.createClient(URL_,PUB,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storageKey:'ordena-auth'}});
+      }
+      const ses=(await sb.auth.getSession()).data.session;
+      const mine=ses&&!ses.user.is_anonymous?chk(await sb.from('miembros').select('empresa_id').eq('user_id',ses.user.id)):[];
+      $('login').hidden=!!mine.length;$('stock').hidden=!mine.length;
+      if(!mine.length){msg(ses&&!ses.user.is_anonymous?'Esa cuenta no tiene ningún negocio en Ordena':'');return}
+      const emps=chk(await sb.from('empresas').select('id,nombre').in('id',mine.map(m=>m.empresa_id)).order('nombre'));
+      const emp=emps.find(e=>/coco/i.test(e.nombre))||emps.find(e=>!/demo$/i.test(e.nombre))||emps[0];
+      const counts=chk(await sb.from('conteos').select('id,sede_id,estado,abierto,cerrado').eq('empresa_id',emp.id).order('abierto',{ascending:false}));
+      // por cada sede: el último conteo terminado; si no hay, el que está en curso
+      const use={};counts.forEach(c=>{const u=use[c.sede_id];if(!u||(u.estado!=='cerrado'&&c.estado==='cerrado'))use[c.sede_id]=c});
+      const tot={};
+      for(const c of Object.values(use))(await pages(()=>sb.from('conteo_totales').select('codigo,cantidad').eq('conteo_id',c.id).order('codigo'))).forEach(r=>tot[r.codigo]=(tot[r.codigo]||0)+Number(r.cantidad));
+      const list=await pages(()=>sb.from('productos').select('codigo,nombre,color,talla,referencia,marca').eq('empresa_id',emp.id).order('codigo'));
+      prods=list.map(p=>({...p,qty:p.codigo in tot?tot[p.codigo]:null,hay:norm([p.nombre,p.color,p.talla&&'talla '+p.talla,p.marca,p.referencia,p.codigo].filter(Boolean).join(' '))}));
+      const cs=Object.values(use),date=d=>new Date(d).toLocaleDateString('es-CO',{day:'numeric',month:'long'});
+      $('when').textContent=!cs.length?'Todavía no hay ningún conteo en Ordena.':cs.some(c=>c.estado!=='cerrado')?'⚠️ Hay un conteo sin terminar: las cantidades pueden estar incompletas.':'Según el conteo del '+date(cs[0].cerrado)+'. No descuenta lo vendido después.';
+      msg('');find();
+    }catch(e){
+      const net=/sin-libreria|fetch|network|load failed/i.test(e.message||'');
+      msg(net?'No pude conectarme con Ordena. Revisa el internet y vuelve a tocar “Lo que hay”.':'No pude leer el inventario: '+e.message);
+    }finally{busy=false}
+  }
+  const norm=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  const SKIP=new Set('cuanto cuanta cuantos cuantas queda quedan quedara quedaran hay tengo tenemos de del el la los las un una en tono color que me nos'.split(' '));
+  function find(){
+    const R=$('res');R.textContent='';
+    const words=norm($('q').value).split(/[^a-z0-9ñ]+/).filter(w=>w&&!SKIP.has(w)).map(w=>w.length>3?w.replace(/s$/,'').replace(/(?<=[^aeiou])e$/,''):w);
+    if(!prods||!words.length)return;
+    const found=prods.filter(p=>words.every(w=>p.hay.includes(w)));
+    if(!found.length)R.append(el('p','empty','No encontré ese producto en el inventario'));
+    found.slice(0,30).forEach(p=>{
+      const row=el('div','card item'),info=el('div','info'),n=el('b','',p.qty===null?'—':String(p.qty)),btn=el('button','','Hay que comprar');
+      const name=[p.nombre||'Sin nombre',p.color,p.talla&&'talla '+p.talla].filter((x,i,a)=>x&&(i===0||!norm(a[0]).includes(norm(x)))).join(' · ');
+      n.style.cssText='font-size:30px;min-width:44px;text-align:center';
+      info.append(el('b','',name),el('small','',p.qty===null?'Sin contar':p.qty===1?'Queda 1':'Quedan '+p.qty));
+      btn.style.cssText='font-size:13px;padding:6px 8px;width:84px;flex:none';
+      btn.onclick=()=>{pending=[];editId=null;show('vAdd');openForm({name,left:p.qty===null?null:Math.max(0,p.qty),buy:null})};
+      row.append(n,info,btn);R.append(row);
+    });
+    if(found.length>30)R.append(el('p','sub','Hay '+found.length+' resultados. Escribe algo más: color, tono o talla.'));
+  }
+  $('q').oninput=find;
+  $('mic2').onclick=()=>listen($('mic2'),$('q'),find,c=>noVoice($('q'),c));
+  $('reload').onclick=load;
+  $('login').onsubmit=async e=>{
+    e.preventDefault();msg('Entrando…');
+    try{chk(await sb.auth.signInWithPassword({email:$('mail').value.trim(),password:$('pass').value}));$('pass').value='';await load()}
+    catch(x){msg('No pude entrar. Revisa el correo y la clave.')}
+  };
+  return{open(){if(!prods)load()}};
+})();
+if(ORDENA){const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';document.head.append(sc)}
+else document.querySelector('[data-v=vStock]').hidden=true;
+/* ---------- Cuenta, sincronización y avisos (solo en la versión publicada) ---------- */
+const API=self.QAPI||'';
+let syncing=false,again=false,soon,link='',pushKey='';
+function mark(){
+  S.snap=S.snap||{};S.dirty=S.dirty||{};
+  const now=Date.now(),cur={};
+  S.items.forEach(i=>cur[i.id]=i);
+  if(S.ready)cur._cfg={biz:S.biz||'',who:S.who||'',theme:S.theme||'',ready:true};
+  for(const id in cur){const j=JSON.stringify(cur[id]);if(S.snap[id]!==j){S.snap[id]=j;S.dirty[id]=now}}
+  for(const id in S.snap)if(!cur[id]&&id!=='_cfg'){delete S.snap[id];S.dirty[id]=now}
+}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+async function call(path,body){
+  const r=await fetch(API+'/'+path,{method:'POST',headers:{'Content-Type':'application/json',...(S.token?{Authorization:'Bearer '+S.token}:{})},body:JSON.stringify(body||{})});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok){const e=new Error(d.error||'No se pudo conectar');e.status=r.status;throw e}
+  return d;
+}
+function apply(row){
+  if(row.id==='_cfg'){
+    if(row.data){Object.assign(S,row.data);S.snap._cfg=JSON.stringify(row.data);paint()}
+    return;
+  }
+  const i=S.items.find(x=>x.id===row.id);
+  if(!row.data){if(i)S.items.splice(S.items.indexOf(i),1);delete S.snap[row.id];return}
+  if(i){Object.keys(i).forEach(k=>delete i[k]);Object.assign(i,row.data)}else S.items.push({...row.data});
+  S.snap[row.id]=JSON.stringify(row.data);
+}
+async function sync(){
+  if(!API||!S.token)return;
+  if(syncing){again=true;return}
+  syncing=true;
+  try{
+    do{
+      again=false;mark();
+      const ids=Object.keys(S.dirty).slice(0,20),token=S.token;
+      const sent=ids.map(id=>({id,u:S.dirty[id],data:S.snap[id]?JSON.parse(S.snap[id]):null}));
+      const d=await call('sync',{since:S.since||0,now:Date.now(),changes:sent});
+      if(S.token!==token)return;
+      sent.forEach(c=>{if(S.dirty[c.id]===c.u)delete S.dirty[c.id]});
+      mark();
+      let changed=false,news=0;
+      d.rows.forEach(r=>{
+        if(S.dirty[r.id])return;
+        if((r.data?JSON.stringify(r.data):undefined)===S.snap[r.id])return;
+        if(r.data&&r.data.by&&!S.items.some(x=>x.id===r.id))news++;
+        apply(r);changed=true;
+      });
+      S.since=d.seq;link=d.link;pushKey=d.pushKey;persist();
+      if(changed){render();header()}
+      if(news)toast(news===1?'🔔 Te anotaron algo nuevo':'🔔 Te anotaron '+news+' cosas nuevas');
+      if(Object.keys(S.dirty).length)again=true;
+    }while(again);
+    $('net').hidden=true;
+  }catch(e){
+    if(e.status===401){delete S.token;persist();start()}
+    else $('net').hidden=false;
+  }finally{syncing=false}
+}
+function changed(){if(!API)return;mark();clearTimeout(soon);soon=setTimeout(sync,400)}
+
+const stretch=async(user,pass)=>{
+  const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveBits']);
+  const b=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:new TextEncoder().encode('qcompras:'+user),iterations:200000},k,256);
+  return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+};
+function gate(mustChange){
+  ['vAdd','vList','vStock','vDone','setup'].forEach(x=>$(x).hidden=true);
+  document.querySelector('nav').hidden=true;$('gear').hidden=true;$('exit').hidden=!mustChange;$('sub').hidden=true;$('biz').textContent='';
+  $('title').textContent=mustChange?'Crea tu contraseña':'Hola 👋';
+  $('auth').hidden=mustChange;$('newpass').hidden=!mustChange;$('amsg').hidden=true;
+}
+async function enter(){
+  $('auth').hidden=$('newpass').hidden=true;$('gear').hidden=false;
+  await sync();
+  if(!S.token)return;
+  if(S.ready)show('vAdd');else{header();setup(true)}
+  if(S.sub)subscribe().catch(()=>{});
+}
+const say=t=>{$('amsg').textContent=t;$('amsg').hidden=false};
+$('auth').onsubmit=async e=>{
+  e.preventDefault();
+  const user=$('user').value.trim().toLowerCase(),btn=e.submitter;btn.disabled=true;
+  try{
+    const d=await call('login',{user,key:await stretch(user,$('pw').value.trim())});
+    if(S.user&&S.user!==user){S.items=[];S.snap={};S.dirty={};S.ready=false;S.biz=S.who=''}
+    S.user=user;S.token=d.token;S.since=0;S.temp=d.temp;persist();$('pw').value='';
+    if(d.temp)gate(true);else await enter();
+  }catch(err){say(err.message==='Failed to fetch'?'Sin conexión a internet':err.message)}
+  btn.disabled=false;
+};
+$('newpass').onsubmit=async e=>{
+  e.preventDefault();
+  const a=$('pw1').value.trim(),btn=e.submitter;
+  if(a.length<6)return say('Usa mínimo 6 letras o números');
+  if(a!==$('pw2').value.trim())return say('No son iguales');
+  btn.disabled=true;
+  try{await call('password',{key:await stretch(S.user,a)});S.temp=false;persist();$('pw1').value=$('pw2').value='';await enter();toast('Contraseña guardada ✔')}
+  catch(err){say(err.message);if(err.status===401){delete S.token;gate(false)}}
+  btn.disabled=false;
+};
+async function subscribe(){
+  if(!pushKey||!('PushManager'in window)||Notification.permission!=='granted')return false;
+  const reg=await navigator.serviceWorker.ready;
+  const key=Uint8Array.from(atob(pushKey.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+  const sub=await reg.pushManager.getSubscription()||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});
+  await call('subscribe',{endpoint:sub.endpoint});return true;
+}
+const counterLink=()=>new URL('pedido.html',location.href.split('#')[0]).href+'#k='+link+'&n='+encodeURIComponent(S.who||'')+'&b='+encodeURIComponent(S.biz||'');
+$('lcopy').onclick=()=>{if(!link){toast('Sin conexión todavía');return}navigator.clipboard.writeText(counterLink()).then(()=>toast('Enlace copiado'),()=>prompt('Copia el enlace',counterLink()))};
+$('lnew').onclick=async()=>{if(!confirm('El enlace anterior dejará de funcionar. ¿Crear uno nuevo?'))return;try{link=(await call('link')).link;toast('Listo. Copia el nuevo enlace')}catch(e){toast(e.message)}};
+$('out').onclick=$('exit').onclick=async()=>{
+  if(!confirm('¿Quieres salir? Para volver necesitas tu usuario y contraseña.'))return;
+  await sync();
+  if(Object.keys(S.dirty||{}).length&&!confirm('Hay cambios sin guardar en internet. ¿Salir de todas formas?'))return;
+  let endpoint='';
+  try{const reg=await navigator.serviceWorker.getRegistration(),s=reg&&await reg.pushManager.getSubscription();if(s){endpoint=s.endpoint;await s.unsubscribe()}}catch(e){}
+  try{await call('logout',{endpoint})}catch(e){}
+  S={items:[],day:''};persist();paint();render();start();
+};
+function start(){
+  if(!API){header();setup(!S.ready);return}
+  if(!S.token){gate(false);$('user').value=S.user||'';return}
+  if(S.temp){gate(true);return}
+  if(S.ready){$('gear').hidden=false;show('vAdd')}
+  enter();
+}
+if(API){
+  setInterval(()=>{if(!document.hidden&&!S.temp)sync()},8000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!S.temp)sync()});
+  addEventListener('online',()=>sync());
+}
+$('backup').onclick=()=>{
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({negocio:S.biz,fecha:new Date().toISOString(),items:S.items},null,1)],{type:'application/json'}));
+  a.download='lascompras-copia-'+new Date().toISOString().slice(0,10)+'.json';document.body.append(a);a.click();a.remove();
+};
+paint();render();start();
+</script>
+</body>
+</html>
