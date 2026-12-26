@@ -70,7 +70,7 @@ header h1{margin:14px 0 2px}header .sub{margin:0}
 .chat textarea{width:100%;font:inherit;font-size:20px;color:inherit;background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:10px 14px;resize:none;display:block}
 .chat .ft .row{margin-top:8px}.chat .ft .row button{font-size:19px;min-height:56px}
 .chat .ft .row .ico{width:24px;height:24px;margin-right:8px;vertical-align:-5px}
-.chat .warn{margin:0 0 8px;color:var(--al);font-size:15px}
+.chat .pick{margin:0 0 8px}.chat .warn{margin:0 0 8px;color:var(--al);font-size:15px}
 .chat.dock{position:static;height:460px;max-width:none;z-index:auto;border:1px solid var(--ln);border-radius:18px;overflow:hidden;margin:12px 0 0}
 .chat.dock .hd{padding:6px 10px}.chat.dock .hd button{min-height:40px;padding:6px 8px}.chat.dock .hd .back{display:none}.chat.dock .hd b{text-align:left}
 .chat:not(.dock) .hd .big{visibility:hidden;min-width:0;width:44px;padding:0}.chat:not(.dock) .hd b{font-size:20px}
@@ -565,11 +565,11 @@ else document.querySelector('[data-v=vStock]').hidden=true;
 function makeChat(o){
   const make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
   const box=make('section','chat');box.hidden=true;box.setAttribute('aria-label','Chat');
-  box.innerHTML='<div class="hd"><button type="button" class="back">‹ Volver</button><b></b><button type="button" class="big">Agrandar</button></div><div class="ms" aria-live="polite"></div><div class="ft"><button type="button" class="bell" style="width:100%;margin-bottom:8px" hidden></button><p class="warn" role="alert" hidden></p><div class="pre" hidden><img alt="Foto por enviar"><button type="button" aria-label="Quitar foto">✕</button></div><input type="file" accept="image/*" hidden><textarea rows="2" maxlength="600" placeholder="Escribe un mensaje" aria-label="Mensaje"></textarea><div class="row"><button type="button" class="cam">📷 Foto</button><button type="button" class="talk"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="2" width="7" height="12" rx="3.5"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8.5 22h7" fill="none"/></svg>Dictar</button><button type="button" class="pri send">Enviar</button></div></div>';
+  box.innerHTML='<div class="hd"><button type="button" class="back">‹ Volver</button><b></b><button type="button" class="big">Agrandar</button></div><div class="ms" aria-live="polite"></div><div class="ft"><button type="button" class="bell" style="width:100%;margin-bottom:8px" hidden></button><p class="warn" role="alert" hidden></p><div class="pre" hidden><img alt="Foto por enviar"><button type="button" aria-label="Quitar foto">✕</button></div><div class="row pick" hidden><button type="button" class="up">🖼️ Subir foto</button><button type="button" class="shot">📷 Tomar foto</button></div><input type="file" class="fup" accept="image/*" hidden><input type="file" class="fcam" accept="image/*" capture="environment" hidden><textarea rows="2" maxlength="600" placeholder="Escribe un mensaje" aria-label="Mensaje"></textarea><div class="row"><button type="button" class="cam">📷 Foto</button><button type="button" class="talk"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="2" width="7" height="12" rx="3.5"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8.5 22h7" fill="none"/></svg>Dictar</button><button type="button" class="pri send">Enviar</button></div></div>';
   document.body.append(box);
   const q=s=>box.querySelector(s),ms=q('.ms'),ta=q('textarea'),warn=t=>{q('.warn').textContent=t||'';q('.warn').hidden=!t};
   let all=[],last=0,first=true,audio=null,host=null,photo='';
-  const cache=new Map(),file=q('input[type=file]'),pre=q('.pre');
+  const cache=new Map(),file=q('.fup'),cam=q('.fcam'),pick=q('.pick'),pre=q('.pre');
   const attach=data=>{photo=data;pre.hidden=!data;if(data)q('.pre img').src=data;else q('.pre img').removeAttribute('src')};
   // la foto se achica antes de enviarla: llega rápido y ocupa poco
   async function shrink(f){
@@ -607,8 +607,11 @@ function makeChat(o){
     }
     return img;
   }
-  q('.cam').onclick=()=>file.click();
-  file.onchange=()=>{take(file.files[0]);file.value=''};
+  // en el celular se elige: subir una foto guardada o tomarla con la cámara
+  q('.cam').onclick=()=>{if(matchMedia('(pointer:coarse)').matches)pick.hidden=!pick.hidden;else file.click()};
+  q('.up').onclick=()=>{pick.hidden=true;file.click()};
+  q('.shot').onclick=()=>{pick.hidden=true;cam.click()};
+  [file,cam].forEach(i=>i.onchange=()=>{take(i.files[0]);i.value=''});
   ta.addEventListener('paste',e=>{const f=[...(e.clipboardData?.files||[])].find(x=>x.type.startsWith('image/'));if(f){e.preventDefault();take(f)}});
   q('.pre button').onclick=()=>attach('');
   const wide=matchMedia('(min-width:900px)'),full=()=>!box.hidden&&!box.classList.contains('dock');
@@ -664,7 +667,7 @@ function makeChat(o){
     box.classList.remove('dock');document.body.append(box);box.hidden=false;warn('');down();seen();
     history.pushState({chat:1},'');if(o.onOpen)o.onOpen();
   }
-  function hide(){if(!full())return;if(rec)rec.stop();box.hidden=true;box.classList.add('dock');settle()}
+  function hide(){if(!full())return;if(rec)rec.stop();pick.hidden=true;box.hidden=true;box.classList.add('dock');settle()}
   addEventListener('popstate',hide);
   wide.addEventListener('change',()=>{hide();settle()});
   addEventListener('scroll',()=>seen(),{passive:true});
