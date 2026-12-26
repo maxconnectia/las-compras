@@ -5,6 +5,10 @@
 <title>Anotar pedido · Las Compras</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#e5638f">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="manifest" href="pedido.webmanifest">
 <style>
 :root{--bg:#fff3f7;--card:#fff;--tx:#3a2430;--mu:#85707a;--ln:#f8dbe6;--pr:#e5638f;--prt:#fff;--al:#b42318;--alb:#fdecea}
 *{box-sizing:border-box}[hidden]{display:none!important}
@@ -52,8 +56,32 @@ header h1{margin:14px 0 2px}header .sub{margin:0}
 .card>.name{display:block;margin-bottom:2px}
 .bar{height:14px;border-radius:9px;background:var(--ln);overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:var(--pr);transition:width .3s}
 .ico{width:30px;height:30px;vertical-align:-6px;margin-right:10px;fill:currentColor;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.mic{margin-bottom:10px}
+.vr .row{display:block}.vr .row>*{display:flex;align-items:center;gap:8px;margin-top:8px}.vr .row label{width:76px;flex:none;margin:0;font-size:15px}.vr .row .step{flex:1;min-width:0}
+.step input{padding:8px 2px;font-size:20px;font-weight:600}
+.chat{position:fixed;inset:0;height:100dvh;z-index:20;background:var(--bg);display:flex;flex-direction:column;max-width:760px;margin:0 auto}
+.chat .hd{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--pr);color:var(--prt)}
+.chat .hd b{flex:1;font-size:22px;text-align:center}.chat .hd button{background:transparent;color:inherit;border-color:currentColor;min-width:88px}.chat .hd span{width:88px}
+.chat .ms{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+.chat .day{align-self:center;color:var(--mu);font-size:14px;margin:6px 0 0}
+.bub{align-self:flex-start;max-width:85%;background:var(--card);border:1px solid var(--ln);border-radius:20px 20px 20px 6px;padding:10px 14px;font-size:21px;line-height:1.35;white-space:pre-wrap;overflow-wrap:anywhere}
+.bub.me{align-self:flex-end;background:var(--pr);border-color:var(--pr);color:var(--prt);border-radius:20px 20px 6px 20px}
+.bub small{display:block;font-size:13px;opacity:.75;margin-top:2px;text-align:right}
+.chat .ft{padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--ln)}
+.chat textarea{width:100%;font:inherit;font-size:20px;color:inherit;background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:10px 14px;resize:none;display:block}
+.chat .ft .row{margin-top:8px}.chat .ft .row button{font-size:19px;min-height:56px}
+.chat .ft .row .ico{width:24px;height:24px;margin-right:8px;vertical-align:-5px}
+.chat .warn{margin:0 0 8px;color:var(--al);font-size:15px}
+.chat.dock{position:static;height:460px;max-width:none;z-index:auto;border:1px solid var(--ln);border-radius:18px;overflow:hidden;margin:12px 0 0}
+.chat.dock .hd{padding:6px 10px}.chat.dock .hd button{min-height:40px;padding:6px 8px}.chat.dock .hd .back{display:none}.chat.dock .hd b{text-align:left}
+.chat:not(.dock) .hd .big{visibility:hidden}
+.chat.dock textarea{height:52px}.chat.dock .ft{padding:8px}.chat.dock .ft .row button{min-height:50px}
+body.side{--cw:min(44vw,600px);padding-right:var(--cw)}
+body.side .chat.dock{position:fixed;top:0;bottom:0;left:auto;right:0;width:var(--cw);height:auto;margin:0;border-radius:0;border-width:0 0 0 1px;z-index:5}
+body.side nav,body.side #toast{right:var(--cw)}body.side .chat.dock .big{visibility:hidden}body.side #chatbtn{display:none}
+.badge{display:inline-block;min-width:22px;border-radius:11px;background:var(--al);color:#fff;font-size:13px;font-weight:700;padding:1px 6px}
 
-.vr .top+.top{margin-top:6px}.vr .n{flex:0 0 104px;text-align:center;padding-left:4px;padding-right:4px}
+.vr .top+.top{margin-top:6px}.vr .n{flex:0 0 96px;text-align:center;padding-left:4px;padding-right:4px}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@700&display=swap">
 </head>
@@ -65,9 +93,9 @@ header h1{margin:14px 0 2px}header .sub{margin:0}
 
 <p id="biz"></p>
 <h1 id="title">¿Qué hace falta?</h1></header>
+<button id="inst" type="button" style="width:100%;margin-bottom:10px" hidden>Poner icono en este equipo</button>
 <label for="who" style="margin-top:0">Tu nombre</label><input id="who" maxlength="20" autocomplete="given-name">
 <button class="pri mic" id="mic" style="margin-top:12px"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="2" width="7" height="12" rx="3.5"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8.5 22h7" fill="none"/></svg>Dictar</button>
-<p class="sub" style="text-align:center;margin:8px 0">Un producto a la vez. Ej: “esmalte rojo toro, quedan 2, comprar 6”</p>
 <p id="vmsg" class="card" role="alert" hidden></p>
 <div class="row"><input id="free" placeholder="…o escríbelo aquí" aria-label="Producto que hace falta" enterkeyhint="done"><button id="add" style="flex:0 0 104px">Agregar</button></div>
 <div id="rows"></div>
@@ -162,19 +190,32 @@ function split(ref){
 }
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 let rec=null;
+// El micrófono queda abierto hasta que la persona toca Listo. El celular lo cierra
+// solo tras cada silencio, así que se vuelve a abrir y se va juntando lo dicho.
 function listen(btn,input,done,fail){
   if(rec){rec.stop();return}
   if(!SR){fail('sin-soporte');return}
-  const r=new SR(),label=btn.innerHTML;r.lang='es-CO';r.interimResults=true;
-  let said='',bad=false,quiet;
-  // termina solo tras una pausa, sin esperar el tiempo largo del celular
-  const wait=ms=>{clearTimeout(quiet);quiet=setTimeout(()=>r.stop(),ms)};
-  r.onaudiostart=()=>{btn.textContent='🔴 Habla ya';navigator.vibrate&&navigator.vibrate(60)};
-  r.onresult=e=>{said=[...e.results].map(x=>x[0].transcript).join(' ');input.value=said;wait(1800)};
-  r.onerror=e=>{if(e.error!=='aborted'){bad=true;fail(e.error)}};
-  r.onend=()=>{clearTimeout(quiet);rec=null;btn.classList.remove('on');btn.innerHTML=label;if(said)done(said);else if(!bad)fail('no-speech')};
-  try{r.start();rec=r;btn.classList.add('on');btn.textContent='Espera…'}catch(e){fail('no-inicio')}
+  const label=btn.innerHTML,parts=[];
+  let r,said='',stopping=false,error='',over=false;
+  const all=()=>[...parts,said].filter(Boolean).join(' ');
+  function finish(){
+    if(over)return;over=true;clearTimeout(limit);rec=null;btn.classList.remove('on');btn.innerHTML=label;
+    const text=all();if(text){input.value=text;done(text)}else fail(error||'no-speech');
+  }
+  function open(){
+    r=new SR();r.lang='es-CO';r.interimResults=true;
+    r.onaudiostart=()=>{if(!stopping)btn.textContent='🔴 Habla… y toca aquí al terminar'};
+    r.onresult=e=>{said=[...e.results].map(x=>x[0].transcript.trim()).join(' ');input.value=all()};
+    r.onerror=e=>{if(e.error!=='aborted'&&e.error!=='no-speech'){error=e.error;stopping=true}};
+    r.onend=()=>{if(said){parts.push(said);said=''}if(stopping)finish();else setTimeout(()=>{if(stopping)finish();else open()},150)};
+    try{r.start()}catch(e){error='no-inicio';finish()}
+  }
+  const stop=()=>{if(stopping)return finish();stopping=true;try{r.stop()}catch(e){}setTimeout(finish,1500)};
+  const limit=setTimeout(stop,120000);   // tope de 2 minutos por si queda olvidado
+  rec={stop};btn.classList.add('on');btn.textContent='Espera…';navigator.vibrate&&navigator.vibrate(60);
+  open();
 }
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&rec)rec.stop()});
 const WHY={'not-allowed':'El micrófono está bloqueado para esta página.','service-not-allowed':'Este celular no permite dictar aquí.','sin-soporte':'Este navegador no permite dictar.','audio-capture':'No encontré el micrófono.','network':'El dictado necesita internet.','no-speech':'No te escuché. Intenta otra vez.'};
 function noVoice(input,code){
   $('vmsg').textContent=(WHY[code]||'El dictado no arrancó.')+' Puedes tocar el cuadro y usar el 🎤 del teclado. (código: '+code+')';
@@ -182,13 +223,105 @@ function noVoice(input,code){
 }
 $('mic').onclick=()=>{$('vmsg').hidden=true;listen($('mic'),$('free'),fromText,c=>noVoice($('free'),c))};
 
+/*CHAT*/
+function makeChat(o){
+  const make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
+  const box=make('section','chat');box.hidden=true;box.setAttribute('aria-label','Chat');
+  box.innerHTML='<div class="hd"><button type="button" class="back">‹ Volver</button><b></b><button type="button" class="big">Agrandar</button></div><div class="ms" aria-live="polite"></div><div class="ft"><button type="button" class="bell" style="width:100%;margin-bottom:8px" hidden></button><p class="warn" role="alert" hidden></p><textarea rows="2" maxlength="600" placeholder="Escribe un mensaje" aria-label="Mensaje"></textarea><div class="row"><button type="button" class="talk"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="2" width="7" height="12" rx="3.5"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8.5 22h7" fill="none"/></svg>Dictar</button><button type="button" class="pri send">Enviar</button></div></div>';
+  document.body.append(box);
+  const q=s=>box.querySelector(s),ms=q('.ms'),ta=q('textarea'),warn=t=>{q('.warn').textContent=t||'';q('.warn').hidden=!t};
+  let all=[],last=0,first=true,audio=null,host=null;
+  const wide=matchMedia('(min-width:900px)'),full=()=>!box.hidden&&!box.classList.contains('dock');
+  const visible=()=>{if(box.hidden||document.hidden)return false;const r=box.getBoundingClientRect();return r.height>0&&r.top<innerHeight-120&&r.bottom>120};
+  const unread=()=>all.filter(m=>!!m.shop!==o.shop&&m.id>o.read()).length;
+  const seen=()=>{if(visible()&&last>o.read())o.setRead(last);o.badge(unread())};
+  const down=()=>{ms.scrollTop=ms.scrollHeight};
+  function draw(){
+    ms.textContent='';let day='';
+    if(!all.length)ms.append(make('p','empty','Escribe el primer mensaje 👋'));
+    all.forEach(m=>{
+      const d=new Date(m.ts),today=new Date(),yes=new Date(Date.now()-864e5);
+      const label=d.toDateString()===today.toDateString()?'Hoy':d.toDateString()===yes.toDateString()?'Ayer':d.toLocaleDateString('es-CO',{day:'numeric',month:'long'});
+      if(label!==day){day=label;ms.append(make('span','day',label))}
+      const mine=!!m.shop===o.shop,b=make('div','bub'+(mine?' me':''),m.body);
+      b.append(make('small','',(mine?'':m.who+' · ')+d.toLocaleTimeString('es-CO',{hour:'numeric',minute:'2-digit'})));
+      ms.append(b);
+    });
+  }
+  function beep(){
+    navigator.vibrate&&navigator.vibrate([150,80,150]);
+    if(!audio)return;
+    [0,.18].forEach((t,i)=>{const s=audio.createOscillator(),g=audio.createGain();s.frequency.value=i?1175:880;g.gain.value=.2;s.connect(g).connect(audio.destination);s.start(audio.currentTime+t);s.stop(audio.currentTime+t+.15)});
+  }
+  // el navegador solo deja sonar después de que la persona toca algo
+  addEventListener('pointerdown',()=>{try{audio=audio||new AudioContext()}catch(e){}},{once:true});
+  function feed(list){
+    const fresh=(list||[]).filter(m=>m.id>last);
+    if(!fresh.length){if(first){first=false;draw()}return}
+    const end=ms.scrollHeight-ms.scrollTop-ms.clientHeight<90;
+    all.push(...fresh);last=fresh[fresh.length-1].id;draw();
+    if(end||fresh.some(m=>!!m.shop===o.shop))down();
+    const other=fresh.filter(m=>!!m.shop!==o.shop&&m.id>o.read());
+    if(other.length){if(!first)beep();if(o.onNew)o.onNew(other[other.length-1])}
+    first=false;seen();
+  }
+  // el chat vive fijo en la pantalla (dock) y se puede agrandar a pantalla completa
+  function settle(){
+    const side=!!host&&wide.matches,target=side?document.body:host;
+    document.body.classList.toggle('side',side);
+    if(!target){box.hidden=true;return}
+    if(full())return;
+    const end=box.hidden;
+    if(box.parentNode!==target||!box.classList.contains('dock')){box.classList.add('dock');target.append(box);box.hidden=false;down()}
+    box.hidden=false;q('.hd b').textContent=o.title();if(end)down();seen();
+  }
+  // en el celular ocupa justo lo que queda de pantalla, para que Enviar siempre se vea
+  function fit(){
+    box.style.height='';
+    if(box.hidden||!box.classList.contains('dock')||document.body.classList.contains('side'))return;
+    const top=box.getBoundingClientRect().top+scrollY,menu=document.querySelector('nav');
+    if(box.offsetParent&&menu&&!menu.hidden)box.style.height=Math.max(340,Math.min(560,innerHeight-top-menu.offsetHeight-8))+'px';
+    down();
+  }
+  function dock(where){host=where;settle();requestAnimationFrame(()=>{fit();seen()})}
+  function show(){
+    q('.hd b').textContent=o.title();
+    if(document.body.classList.contains('side')){q('textarea').focus();return}
+    if(full())return;
+    box.classList.remove('dock');box.style.height='';document.body.append(box);box.hidden=false;warn('');down();seen();
+    history.pushState({chat:1},'');if(o.onOpen)o.onOpen();
+  }
+  function hide(){if(!full())return;if(rec)rec.stop();box.hidden=true;box.classList.add('dock');settle()}
+  addEventListener('popstate',hide);
+  wide.addEventListener('change',()=>{hide();settle()});
+  addEventListener('scroll',()=>seen(),{passive:true});
+  q('.hd .back').onclick=()=>{hide();if(history.state&&history.state.chat)history.back()};
+  q('.hd .big').onclick=show;
+  async function send(){
+    const text=ta.value.trim();if(!text){ta.focus();return}
+    q('.send').disabled=true;warn('');
+    try{await o.send(text);ta.value=''}
+    catch(e){warn(e.message==='Failed to fetch'?'Sin internet. Vuelve a tocar Enviar.':e.message)}
+    q('.send').disabled=false;
+  }
+  q('.send').onclick=()=>rec?rec.stop():send();
+  ta.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}};
+  q('.talk').onclick=()=>{
+    const before=ta.value.trim();warn('');
+    listen(q('.talk'),ta,t=>{ta.value=(before?before+' ':'')+t},c=>{ta.value=before;warn((WHY[c]||'El dictado no arrancó.')+' Puedes usar el 🎤 del teclado.')});
+  };
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)seen()});
+  return{feed,show,hide,dock,box,seen,visible,bell:q('.bell'),since:()=>last,isOpen:full,reset(){hide();dock(null);all=[];last=0;first=true;ta.value='';ms.textContent='';o.badge(0)}};
+}
 
 const h=new URLSearchParams(location.hash.slice(1));
-const key=h.get('k')||'',owner=h.get('n')||'';
+// al abrir desde el icono no viene el enlace completo: se recuerda
+const recall=(p,k)=>{const v=h.get(p);if(v!==null){try{localStorage.setItem(k,v)}catch(e){}return v}try{return localStorage.getItem(k)||''}catch(e){return''}};
+const key=recall('k','lc-k'),owner=recall('n','lc-n'),shop=recall('b','lc-b');
 const get=k=>{try{return localStorage.getItem(k)||''}catch(e){return''}},set=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const say=t=>{$('msg').textContent=t;$('msg').hidden=!t};
 const label='Enviar'+(owner?' a '+owner:'');
-$('biz').textContent=h.get('b')?'de '+h.get('b'):'';
+$('biz').textContent=shop?'de '+shop:'';
 $('who').value=get('lc-who');$('who').oninput=()=>set('lc-who',$('who').value);
 let list=[];try{list=JSON.parse(get('lc-pend'))||[]}catch(e){}
 function draw(){
@@ -214,7 +347,50 @@ function add(text){
   });
   $('free').value='';say('');draw();
 }
-$('add').onclick=()=>add($('free').value);
+let ask=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;$('inst').hidden=false});
+$('inst').onclick=async()=>{if(!ask)return;ask.prompt();await ask.userChoice;ask=null;$('inst').hidden=true};
+if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+// chat con la dueña
+const boss=owner||'Joa';
+const post=async(path,body)=>{
+  const r=await fetch(self.QAPI+'/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({k:key,...body})});
+  const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'No se pudo conectar');return d;
+};
+let pushKey='',joined=false,busy=false;
+const title=document.title;
+const chat=makeChat({shop:true,title:()=>'💬 Chat con '+boss,
+  read:()=>+get('lc-read')||0,setRead:id=>set('lc-read',id),
+  badge:n=>{document.title=n?'💬 '+boss+' te escribió':title},
+  onNew:()=>{if(!chat.visible())chat.box.scrollIntoView({behavior:'smooth',block:'nearest'})},
+  send:async text=>{const d=await post('mostrador',{text,who:$('who').value.trim(),msg:chat.since()});chat.feed(d.msgs)}
+});
+const canPush=()=>'Notification'in window&&'serviceWorker'in navigator&&'PushManager'in window&&location.protocol==='https:';
+async function join(){
+  if(!pushKey||!canPush()||Notification.permission!=='granted')return;
+  const reg=await navigator.serviceWorker.ready;
+  const k=Uint8Array.from(atob(pushKey.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+  const sub=await reg.pushManager.getSubscription()||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:k});
+  await post('mostrador',{endpoint:sub.endpoint,msg:chat.since()});joined=true;chat.bell.hidden=true;
+}
+async function poll(){
+  if(!key||busy)return;busy=true;
+  try{
+    const d=await post('mostrador',{msg:chat.since()});chat.feed(d.msgs);pushKey=d.pushKey;
+    chat.bell.hidden=!canPush()||Notification.permission!=='default';
+    if(!joined)join().catch(()=>{});
+  }catch(e){}
+  busy=false;
+}
+chat.bell.textContent='🔔 Avisarme cuando '+boss+' escriba';
+chat.bell.onclick=async()=>{if(await Notification.requestPermission()==='granted')join().catch(()=>{});chat.bell.hidden=true};
+chat.reset();
+if(key)chat.dock(document.querySelector('main'));
+setInterval(poll,4000);poll();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll()});
+if('serviceWorker'in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data==='chat'){chat.box.scrollIntoView();chat.show();poll()}});
+if(location.hash==='#chat'){chat.box.scrollIntoView();chat.show()}
+$('add').onclick=()=>rec?rec.stop():add($('free').value);
 $('free').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();add($('free').value)}};
 $('mic').onclick=()=>{$('vmsg').hidden=true;listen($('mic'),$('free'),add,c=>noVoice($('free'),c))};
 $('send').onclick=async()=>{
