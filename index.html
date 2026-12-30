@@ -181,7 +181,7 @@ body.side nav,body.side #toast{right:var(--cw)}body.side .chat.dock .big{visibil
 <nav hidden><div>
   <button data-v="vAdd">✏️ Anotar</button>
   <button data-v="vList">🛒 Por comprar <span id="n"></span></button>
-  <button data-v="vStock">📦 Lo que hay</button>
+  <button data-v="vStock">📦 Ordena</button>
   <button data-v="vDone">✅ Comprado</button>
   <button id="chatbtn" type="button" hidden>💬 Chat <span class="badge" id="cn" hidden></span></button>
 </div></nav>
@@ -189,7 +189,7 @@ body.side nav,body.side #toast{right:var(--cw)}body.side .chat.dock .big{visibil
 <script>
 const $=id=>document.getElementById(id);
 const KEY='las-compras-v1';
-// Cambiar a true cuando Ordena esté definido: activa la sección "Lo que hay"
+// Cambiar a true cuando esté el inventario en Ordena: activa la búsqueda
 const ORDENA=false;
 let S={items:[],day:''};
 try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&Array.isArray(d.items))S=d}catch(e){}
@@ -464,7 +464,7 @@ function header(){
   $('sub').hidden=!S.ready;document.querySelector('nav').hidden=!S.ready;
   $('biz').textContent=S.biz?'de '+S.biz:'';
   chat.dock(API&&S.token&&S.ready&&!S.temp?$('vAdd'):null);
-  $('title').textContent=view==='vAdd'?'Hola'+(S.who?', '+S.who:'')+' 👋':view==='vList'?'Por comprar':view==='vStock'?'Lo que hay':'Ya comprado';
+  $('title').textContent=view==='vAdd'?'Hola'+(S.who?', '+S.who:'')+' 👋':view==='vList'?'Por comprar':view==='vStock'?'Ordena':'Ya comprado';
 }
 function setup(open){
   $('setup').hidden=!open;
@@ -480,7 +480,7 @@ function show(v){
   ['vAdd','vList','vStock','vDone'].forEach(x=>$(x).hidden=x!==v);
   navMark(v);
   header();
-  if(v==='vStock')Inv.open();
+  if(v==='vStock'&&ORDENA)Inv.open();
   scrollTo(0,0);
   chat.seen();
 }
@@ -489,7 +489,7 @@ document.querySelectorAll('nav button[data-v]').forEach(b=>b.onclick=()=>{
   if(chat.isOpen()){chat.hide();if(history.state&&history.state.chat)history.back()}
   show(b.dataset.v);
 });
-/* ---------- Lo que hay: solo lectura del inventario de Ordena ---------- */
+/* ---------- Ordena: solo lectura del inventario de Ordena ---------- */
 const Inv=(()=>{
   const URL_='https://tlyqufnddcankzlzvbvo.supabase.co',PUB='sb_publishable_d74r8GO9SxEq5gX9Lmihog_vtgCmI29';
   let sb=null,prods=null,busy=false;
@@ -521,7 +521,7 @@ const Inv=(()=>{
       msg('');find();
     }catch(e){
       const net=/sin-libreria|fetch|network|load failed/i.test(e.message||'');
-      msg(net?'No pude conectarme con Ordena. Revisa el internet y vuelve a tocar “Lo que hay”.':'No pude leer el inventario: '+e.message);
+      msg(net?'No pude conectarme con Ordena. Revisa el internet y vuelve a tocar “Ordena”.':'No pude leer el inventario: '+e.message);
     }finally{busy=false}
   }
   const norm=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
@@ -554,7 +554,7 @@ const Inv=(()=>{
   return{open(){if(!prods)load()}};
 })();
 if(ORDENA){const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';document.head.append(sc)}
-else document.querySelector('[data-v=vStock]').hidden=true;
+else{$('smsg').textContent='Muy pronto vas a buscar aquí cuánto hay de cada producto.';$('smsg').hidden=false}
 /*CHAT*/
 // campanita de Las Compras: cuatro notas suaves que suben, como una cajita de música
 let audio=null;
