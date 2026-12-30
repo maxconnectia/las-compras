@@ -32,10 +32,10 @@ h2{font-size:14px;text-transform:uppercase;letter-spacing:.05em;color:var(--mu);
 .info b{display:block}.info small{color:var(--mu)}
 .tag{display:inline-block;background:var(--alb);color:var(--al);border-radius:8px;padding:0 8px;font-size:13px;font-weight:700}
 .x{width:48px;flex:none;padding:0}
-nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--ln);padding:8px 8px calc(8px + env(safe-area-inset-bottom))}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--ln);padding:8px 8px calc(8px + env(safe-area-inset-bottom));z-index:25}
 nav div{max-width:520px;margin:0 auto;display:flex;gap:8px}nav button{flex:1;min-width:0;padding:6px 2px;font-size:13px}
 nav button.act{background:var(--pr);color:var(--prt);border-color:var(--pr);font-weight:700}
-#toast{position:fixed;left:16px;right:16px;bottom:88px;max-width:488px;margin:0 auto;background:var(--tx);color:var(--bg);border-radius:14px;padding:10px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+#toast{z-index:26;position:fixed;left:16px;right:16px;bottom:88px;max-width:488px;margin:0 auto;background:var(--tx);color:var(--bg);border-radius:14px;padding:10px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between}
 #toast button{background:transparent;color:inherit;border-color:currentColor;min-height:40px;padding:6px 12px}
 .empty{text-align:center;color:var(--mu);padding:30px 10px}
 header{position:relative;text-align:center;margin-bottom:14px}
@@ -60,6 +60,7 @@ header h1{margin:14px 0 2px}header .sub{margin:0}
 .vr .row{display:block}.vr .row>*{display:flex;align-items:center;gap:8px;margin-top:8px}.vr .row label{width:76px;flex:none;margin:0;font-size:15px}.vr .row .step{flex:1;min-width:0}
 .step input{padding:8px 2px;font-size:20px;font-weight:600}
 .chat{position:fixed;inset:0;height:100dvh;z-index:20;background:var(--bg);display:flex;flex-direction:column;max-width:760px;margin:0 auto}
+.chat.over{height:auto}.chat.over .hd .back{visibility:hidden}.chat.over .ft{padding-bottom:10px}
 .chat .hd{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--pr);color:var(--prt)}
 .chat .hd b{flex:1;font-size:22px;text-align:center}.chat .hd button{background:transparent;color:inherit;border-color:currentColor;min-width:88px}.chat .hd span{width:88px}
 .chat .ms{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
@@ -231,13 +232,26 @@ function noVoice(input,code){
 $('mic').onclick=()=>{$('vmsg').hidden=true;listen($('mic'),$('free'),fromText,c=>noVoice($('free'),c))};
 
 /*CHAT*/
+// campanita de Las Compras: cuatro notas suaves que suben, como una cajita de música
+let audio=null;
+// el navegador solo deja sonar después de que la persona toca algo
+addEventListener('pointerdown',()=>{try{audio=audio||new AudioContext();audio.resume()}catch(e){}});
+function chime(){
+  navigator.vibrate&&navigator.vibrate([90,60,90,60,160]);
+  if(!audio)return;
+  [1318.5,1661.2,1975.5,2637].forEach((f,n)=>[[1,.16],[2.01,.04]].forEach(([m,v])=>{
+    const s=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+n*.11;
+    s.frequency.value=f*m;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+(n===3?1.1:.55));
+    s.connect(g).connect(audio.destination);s.start(t);s.stop(t+1.2);
+  }));
+}
 function makeChat(o){
   const make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
   const box=make('section','chat');box.hidden=true;box.setAttribute('aria-label','Chat');
   box.innerHTML='<div class="hd"><button type="button" class="back">‹ Volver</button><b></b><button type="button" class="big">Agrandar</button></div><div class="ms" aria-live="polite"></div><div class="ft"><button type="button" class="bell" style="width:100%;margin-bottom:8px" hidden></button><p class="warn" role="alert" hidden></p><div class="pre" hidden><img alt="Foto por enviar"><button type="button" aria-label="Quitar foto">✕</button></div><div class="row pick" hidden><button type="button" class="up">🖼️ Subir foto</button><button type="button" class="shot">📷 Tomar foto</button></div><input type="file" class="fup" accept="image/*" hidden><input type="file" class="fcam" accept="image/*" capture="environment" hidden><textarea rows="2" maxlength="600" placeholder="Escribe un mensaje" aria-label="Mensaje"></textarea><div class="row"><button type="button" class="cam">📷 Foto</button><button type="button" class="talk"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="2" width="7" height="12" rx="3.5"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8.5 22h7" fill="none"/></svg>Dictar</button><button type="button" class="pri send">Enviar</button></div></div>';
   document.body.append(box);
   const q=s=>box.querySelector(s),ms=q('.ms'),ta=q('textarea'),warn=t=>{q('.warn').textContent=t||'';q('.warn').hidden=!t};
-  let all=[],last=0,first=true,audio=null,host=null,photo='';
+  let all=[],last=0,first=true,host=null,photo='';
   const cache=new Map(),file=q('.fup'),cam=q('.fcam'),pick=q('.pick'),pre=q('.pre');
   const attach=data=>{photo=data;pre.hidden=!data;if(data)q('.pre img').src=data;else q('.pre img').removeAttribute('src')};
   // la foto se achica antes de enviarla: llega rápido y ocupa poco
@@ -301,13 +315,7 @@ function makeChat(o){
       ms.append(b);
     });
   }
-  function beep(){
-    navigator.vibrate&&navigator.vibrate([150,80,150]);
-    if(!audio)return;
-    [0,.18].forEach((t,i)=>{const s=audio.createOscillator(),g=audio.createGain();s.frequency.value=i?1175:880;g.gain.value=.2;s.connect(g).connect(audio.destination);s.start(audio.currentTime+t);s.stop(audio.currentTime+t+.15)});
-  }
   // el navegador solo deja sonar después de que la persona toca algo
-  addEventListener('pointerdown',()=>{try{audio=audio||new AudioContext()}catch(e){}},{once:true});
   function feed(list){
     const fresh=(list||[]).filter(m=>m.id>last);
     if(!fresh.length){if(first){first=false;draw()}return}
@@ -315,7 +323,7 @@ function makeChat(o){
     all.push(...fresh);last=fresh[fresh.length-1].id;draw();
     if(end||fresh.some(m=>!!m.shop===o.shop))down();
     const other=fresh.filter(m=>!!m.shop!==o.shop&&m.id>o.read());
-    if(other.length){if(!first)beep();if(o.onNew)o.onNew(other[other.length-1])}
+    if(other.length){if(!first)chime();if(o.onNew)o.onNew(other[other.length-1])}
     first=false;seen();
   }
   // el chat vive fijo en la pantalla (dock) y se puede agrandar a pantalla completa
@@ -333,10 +341,13 @@ function makeChat(o){
     q('.hd b').textContent=o.title();
     if(document.body.classList.contains('side')){q('textarea').focus();return}
     if(full())return;
-    box.classList.remove('dock');document.body.append(box);box.hidden=false;warn('');down();seen();
+    box.classList.remove('dock');document.body.append(box);box.hidden=false;warn('');
+    const nav=document.querySelector('nav');
+    if(nav&&!nav.hidden){box.classList.add('over');box.style.bottom=nav.offsetHeight+'px'}
+    down();seen();
     history.pushState({chat:1},'');if(o.onOpen)o.onOpen();
   }
-  function hide(){if(!full())return;if(rec)rec.stop();pick.hidden=true;box.hidden=true;box.classList.add('dock');settle()}
+  function hide(){if(!full())return;if(rec)rec.stop();pick.hidden=true;box.hidden=true;box.classList.remove('over');box.style.bottom='';box.classList.add('dock');settle();if(o.onClose)o.onClose()}
   addEventListener('popstate',hide);
   wide.addEventListener('change',()=>{hide();settle()});
   addEventListener('scroll',()=>seen(),{passive:true});
@@ -378,7 +389,7 @@ function draw(){
     const field=(k,ph,cls)=>{const i=document.createElement('input');i.value=r[k]??'';i.placeholder=ph;i.className=cls||'';i.setAttribute('aria-label',ph);i.oninput=()=>{r[k]=i.value;set('lc-pend',JSON.stringify(list))};return i};
     const x=document.createElement('button');x.className='x';x.textContent='✕';x.setAttribute('aria-label','Quitar');x.onclick=()=>{list.splice(list.indexOf(r),1);draw()};
     const a=document.createElement('div'),b=document.createElement('div');a.className=b.className='top';
-    a.append(field('name','Producto'),x);b.append(field('ref','Tono, talla, ref.'),field('left','Quedan','n'),field('buy','Comprar','n'));
+    a.append(field('name','Producto'),x);b.append(field('ref','Tono, talla, ref.'));
     v.append(a,b);$('rows').append(v);
   });
   $('send').hidden=!list.length;$('send').textContent=label+' ('+list.length+')';

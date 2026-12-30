@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Las Compras</title>
-<meta name="claude:search" content="Lista de surtido para una tienda de variedades. Se anota por voz o escribiendo qué se está agotando, cuánto queda y cuánto comprar; se marca lo comprado y pasa a un archivo. Interfaz grande y sencilla para celular.">
+<meta name="claude:search" content="Lista de surtido para una tienda de variedades. Se anota por voz o escribiendo qué se está agotando, se marca lo comprado y pasa a un archivo. Interfaz grande y sencilla para celular.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Las Compras">
@@ -31,10 +31,10 @@ h2{font-size:14px;text-transform:uppercase;letter-spacing:.05em;color:var(--mu);
 .info b{display:block}.info small{color:var(--mu)}
 .tag{display:inline-block;background:var(--alb);color:var(--al);border-radius:8px;padding:0 8px;font-size:13px;font-weight:700}
 .x{width:48px;flex:none;padding:0}
-nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--ln);padding:8px 8px calc(8px + env(safe-area-inset-bottom))}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--ln);padding:8px 8px calc(8px + env(safe-area-inset-bottom));z-index:25}
 nav div{max-width:520px;margin:0 auto;display:flex;gap:8px}nav button{flex:1;min-width:0;padding:6px 2px;font-size:13px}
 nav button.act{background:var(--pr);color:var(--prt);border-color:var(--pr);font-weight:700}
-#toast{position:fixed;left:16px;right:16px;bottom:88px;max-width:488px;margin:0 auto;background:var(--tx);color:var(--bg);border-radius:14px;padding:10px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+#toast{z-index:26;position:fixed;left:16px;right:16px;bottom:88px;max-width:488px;margin:0 auto;background:var(--tx);color:var(--bg);border-radius:14px;padding:10px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between}
 #toast button{background:transparent;color:inherit;border-color:currentColor;min-height:40px;padding:6px 12px}
 .empty{text-align:center;color:var(--mu);padding:30px 10px}
 header{position:relative;text-align:center;margin-bottom:14px}
@@ -59,6 +59,7 @@ header h1{margin:14px 0 2px}header .sub{margin:0}
 .vr .row{display:block}.vr .row>*{display:flex;align-items:center;gap:8px;margin-top:8px}.vr .row label{width:76px;flex:none;margin:0;font-size:15px}.vr .row .step{flex:1;min-width:0}
 .step input{padding:8px 2px;font-size:20px;font-weight:600}
 .chat{position:fixed;inset:0;height:100dvh;z-index:20;background:var(--bg);display:flex;flex-direction:column;max-width:760px;margin:0 auto}
+.chat.over{height:auto}.chat.over .hd .back{visibility:hidden}.chat.over .ft{padding-bottom:10px}
 .chat .hd{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--pr);color:var(--prt)}
 .chat .hd b{flex:1;font-size:22px;text-align:center}.chat .hd button{background:transparent;color:inherit;border-color:currentColor;min-width:88px}.chat .hd span{width:88px}
 .chat .ms{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
@@ -274,17 +275,11 @@ function parse(text){
 }
 
 let pending=[],editId=null;
-function stepper(cls,label,value){
-  const box=el('div'),st=el('div','step'),i=el('input',cls);
-  i.inputMode='numeric';i.placeholder='?';i.value=value??'';i.setAttribute('aria-label',label);
-  const b=(t,d)=>{const x=el('button','',t);x.type='button';x.onclick=()=>i.value=Math.max(0,(parseInt(i.value)||0)+d);return x};
-  st.append(b('−',-1),i,b('+',1));box.append(el('label','',label),st);return box;
-}
-function addRow(ref,left,buy){
-  const v=el('div','vr'),top=el('div','top'),r=el('input','ref'),x=el('button','x','✕'),q=el('div','row');
+function addRow(ref){
+  const v=el('div','vr'),top=el('div','top'),r=el('input','ref'),x=el('button','x','✕');
   r.placeholder='Tono, talla o ref.';r.value=ref||'';r.autocomplete='off';r.setAttribute('aria-label',r.placeholder);
   x.type='button';x.setAttribute('aria-label','Quitar fila');x.onclick=()=>{v.remove();if(!$('rows').children.length)addRow()};
-  top.append(r,x);q.append(stepper('left','Quedan',left),stepper('buy','Comprar',buy));v.append(top,q);$('rows').append(v);return r;
+  top.append(r,x);v.append(top);$('rows').append(v);return r;
 }
 $('more').onclick=()=>addRow().focus();
 // "Tono 2, 3 y 5" -> una fila por cada uno
@@ -297,10 +292,7 @@ function openForm(p){
   $('form').hidden=false;
   $('name').value=p.name;$('rows').textContent='';
   const refs=editId?[p.ref||'']:p.rows?[]:split(p.ref);
-  if(p.rows&&!editId)p.rows.forEach(r=>addRow(r.ref,r.left,r.buy));else refs.forEach(r=>addRow(r,p.left,p.buy));
-  const q=[p.left!=null?'quedan '+p.left:'',p.buy!=null?'comprar '+p.buy:''].filter(Boolean).join(' y ');
-  $('note').hidden=!(refs.length>1&&q);$('note').textContent='Puse “'+q+'” en cada uno. Revisa las cantidades.';
-  if(p.rows&&!editId&&p.rows.length>1&&p.rows.every(r=>r.left===p.rows[0].left&&r.buy===p.rows[0].buy)){$('note').hidden=false;$('note').textContent='Puse la misma cantidad en cada uno. Revísala.'}
+  if(p.rows&&!editId)p.rows.forEach(r=>addRow(r.ref));else refs.forEach(r=>addRow(r));
   $('cat').value=p.cat||catOf(p.name);
   $('queue').textContent=pending.length?'Después de guardar siguen '+pending.length+' más':'';
   $('form').scrollIntoView({block:'nearest'});
@@ -318,14 +310,14 @@ $('name').oninput=()=>$('cat').value=catOf($('name').value);
 $('form').onsubmit=e=>{
   e.preventDefault();
   const name=$('name').value.trim();if(!name){$('name').focus();return}
-  let rows=[...document.querySelectorAll('.vr')].map(v=>({ref:v.querySelector('.ref').value.trim(),left:v.querySelector('.left').value.trim(),buy:v.querySelector('.buy').value.trim()}));
-  const filled=rows.filter(r=>r.ref||r.left!==''||r.buy!=='');rows=filled.length?filled:rows.slice(0,1);
+  let rows=[...document.querySelectorAll('.vr')].map(v=>({ref:v.querySelector('.ref').value.trim(),left:'',buy:''}));
+  const filled=rows.filter(r=>r.ref);rows=filled.length?filled:rows.slice(0,1);
   const was=editId;let merged=false;
   rows.forEach((r,n)=>{
     const d={name,cat:$('cat').value,...r},mine=was&&n===0;
     const old=S.items.find(i=>mine?i.id===was:!i.done&&full(i).toLowerCase()===full(d).toLowerCase());
     if(old){
-      if(!mine){merged=true;if(d.left==='')d.left=old.left;if(d.buy==='')d.buy=old.buy}
+      if(!mine)merged=true;
       Object.assign(old,d);
     }else S.items.push({id:Date.now()+''+Math.random().toString(36).slice(2,6),done:null,...d});
   });
@@ -374,12 +366,11 @@ function toast(msg,undo){clearTimeout(tt);$('tmsg').textContent=msg;undoFn=undo|
 $('undo').onclick=()=>{undoFn&&undoFn();save();render();$('toast').hidden=true};
 
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
-const qty=i=>[i.left!==''?'Quedan '+i.left:'',i.buy!==''?'Comprar '+i.buy:''].filter(Boolean).join(' · ');
 const full=i=>i.name+(i.ref?' · '+i.ref:'');
 const open=()=>S.items.filter(i=>!i.done);
 function listText(){
   let out='🛒 Las compras'+(S.biz?' de '+S.biz:'')+'\n';
-  groups(open()).forEach(([c,l])=>{out+='\n*'+c+'*\n';l.forEach(i=>out+='• '+full(i)+(qty(i)?' ('+qty(i).toLowerCase()+')':'')+'\n')});
+  groups(open()).forEach(([c,l])=>{out+='\n*'+c+'*\n';l.forEach(i=>out+='• '+full(i)+'\n')});
   return out;
 }
 function groups(list){const g={};list.forEach(i=>(g[i.cat]=g[i.cat]||[]).push(i));return Object.entries(g).sort((a,b)=>a[0].localeCompare(b[0]))}
@@ -393,7 +384,7 @@ function render(){
   groups(o).forEach(([c,l])=>{
     L.append(el('h2','',c));
     const same={};l.forEach(i=>{const k=i.name.toLowerCase();(same[k]=same[k]||[]).push(i)});
-    Object.values(same).sort((a,b)=>b.some(i=>i.left==='0')-a.some(i=>i.left==='0')).forEach(items=>{
+    Object.values(same).forEach(items=>{
       const card=el('div','card'),many=items.length>1||!!items[0].ref;
       if(many)card.append(el('b','name',items[0].name));
       items.forEach(i=>{
@@ -402,8 +393,7 @@ function render(){
         chk.onclick=()=>{chk.textContent='✓';i.done=Date.now();save();render();toast('Comprado: '+full(i),()=>i.done=null)};
         const t=el('b','',many?(i.ref||'Sin especificar'):i.name);if(many)t.style.color='var(--pr)';
         info.append(t);
-        if(i.left==='0')info.append(el('span','tag','AGOTADO'),' ');
-        info.append(el('small','',[qty(i),i.by?'anotó '+i.by:''].filter(Boolean).join(' · ')||'Toca para poner cantidades'));
+        if(i.by)info.append(el('small','','anotó '+i.by));
         info.onclick=()=>{pending=[];editId=i.id;show('vAdd');openForm(i)};
         row.append(chk,info);card.append(row);
       });
@@ -488,13 +478,17 @@ $('setup').onsubmit=e=>{e.preventDefault();S.biz=$('bizIn').value.trim();S.who=$
 function show(v){
   view=v;$('setup').hidden=true;
   ['vAdd','vList','vStock','vDone'].forEach(x=>$(x).hidden=x!==v);
-  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('act',b.dataset.v===v));
+  navMark(v);
   header();
   if(v==='vStock')Inv.open();
   scrollTo(0,0);
   chat.seen();
 }
-document.querySelectorAll('nav button[data-v]').forEach(b=>b.onclick=()=>show(b.dataset.v));
+const navMark=v=>document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('act',(b.dataset.v||'chat')===v));
+document.querySelectorAll('nav button[data-v]').forEach(b=>b.onclick=()=>{
+  if(chat.isOpen()){chat.hide();if(history.state&&history.state.chat)history.back()}
+  show(b.dataset.v);
+});
 /* ---------- Lo que hay: solo lectura del inventario de Ordena ---------- */
 const Inv=(()=>{
   const URL_='https://tlyqufnddcankzlzvbvo.supabase.co',PUB='sb_publishable_d74r8GO9SxEq5gX9Lmihog_vtgCmI29';
@@ -562,13 +556,26 @@ const Inv=(()=>{
 if(ORDENA){const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';document.head.append(sc)}
 else document.querySelector('[data-v=vStock]').hidden=true;
 /*CHAT*/
+// campanita de Las Compras: cuatro notas suaves que suben, como una cajita de música
+let audio=null;
+// el navegador solo deja sonar después de que la persona toca algo
+addEventListener('pointerdown',()=>{try{audio=audio||new AudioContext();audio.resume()}catch(e){}});
+function chime(){
+  navigator.vibrate&&navigator.vibrate([90,60,90,60,160]);
+  if(!audio)return;
+  [1318.5,1661.2,1975.5,2637].forEach((f,n)=>[[1,.16],[2.01,.04]].forEach(([m,v])=>{
+    const s=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+n*.11;
+    s.frequency.value=f*m;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+(n===3?1.1:.55));
+    s.connect(g).connect(audio.destination);s.start(t);s.stop(t+1.2);
+  }));
+}
 function makeChat(o){
   const make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
   const box=make('section','chat');box.hidden=true;box.setAttribute('aria-label','Chat');
   box.innerHTML='<div class="hd"><button type="button" class="back">‹ Volver</button><b></b><button type="button" class="big">Agrandar</button></div><div class="ms" aria-live="polite"></div><div class="ft"><button type="button" class="bell" style="width:100%;margin-bottom:8px" hidden></button><p class="warn" role="alert" hidden></p><div class="pre" hidden><img alt="Foto por enviar"><button type="button" aria-label="Quitar foto">✕</button></div><div class="row pick" hidden><button type="button" class="up">🖼️ Subir foto</button><button type="button" class="shot">📷 Tomar foto</button></div><input type="file" class="fup" accept="image/*" hidden><input type="file" class="fcam" accept="image/*" capture="environment" hidden><textarea rows="2" maxlength="600" placeholder="Escribe un mensaje" aria-label="Mensaje"></textarea><div class="row"><button type="button" class="cam">📷 Foto</button><button type="button" class="talk"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="2" width="7" height="12" rx="3.5"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8.5 22h7" fill="none"/></svg>Dictar</button><button type="button" class="pri send">Enviar</button></div></div>';
   document.body.append(box);
   const q=s=>box.querySelector(s),ms=q('.ms'),ta=q('textarea'),warn=t=>{q('.warn').textContent=t||'';q('.warn').hidden=!t};
-  let all=[],last=0,first=true,audio=null,host=null,photo='';
+  let all=[],last=0,first=true,host=null,photo='';
   const cache=new Map(),file=q('.fup'),cam=q('.fcam'),pick=q('.pick'),pre=q('.pre');
   const attach=data=>{photo=data;pre.hidden=!data;if(data)q('.pre img').src=data;else q('.pre img').removeAttribute('src')};
   // la foto se achica antes de enviarla: llega rápido y ocupa poco
@@ -632,13 +639,7 @@ function makeChat(o){
       ms.append(b);
     });
   }
-  function beep(){
-    navigator.vibrate&&navigator.vibrate([150,80,150]);
-    if(!audio)return;
-    [0,.18].forEach((t,i)=>{const s=audio.createOscillator(),g=audio.createGain();s.frequency.value=i?1175:880;g.gain.value=.2;s.connect(g).connect(audio.destination);s.start(audio.currentTime+t);s.stop(audio.currentTime+t+.15)});
-  }
   // el navegador solo deja sonar después de que la persona toca algo
-  addEventListener('pointerdown',()=>{try{audio=audio||new AudioContext()}catch(e){}},{once:true});
   function feed(list){
     const fresh=(list||[]).filter(m=>m.id>last);
     if(!fresh.length){if(first){first=false;draw()}return}
@@ -646,7 +647,7 @@ function makeChat(o){
     all.push(...fresh);last=fresh[fresh.length-1].id;draw();
     if(end||fresh.some(m=>!!m.shop===o.shop))down();
     const other=fresh.filter(m=>!!m.shop!==o.shop&&m.id>o.read());
-    if(other.length){if(!first)beep();if(o.onNew)o.onNew(other[other.length-1])}
+    if(other.length){if(!first)chime();if(o.onNew)o.onNew(other[other.length-1])}
     first=false;seen();
   }
   // el chat vive fijo en la pantalla (dock) y se puede agrandar a pantalla completa
@@ -664,10 +665,13 @@ function makeChat(o){
     q('.hd b').textContent=o.title();
     if(document.body.classList.contains('side')){q('textarea').focus();return}
     if(full())return;
-    box.classList.remove('dock');document.body.append(box);box.hidden=false;warn('');down();seen();
+    box.classList.remove('dock');document.body.append(box);box.hidden=false;warn('');
+    const nav=document.querySelector('nav');
+    if(nav&&!nav.hidden){box.classList.add('over');box.style.bottom=nav.offsetHeight+'px'}
+    down();seen();
     history.pushState({chat:1},'');if(o.onOpen)o.onOpen();
   }
-  function hide(){if(!full())return;if(rec)rec.stop();pick.hidden=true;box.hidden=true;box.classList.add('dock');settle()}
+  function hide(){if(!full())return;if(rec)rec.stop();pick.hidden=true;box.hidden=true;box.classList.remove('over');box.style.bottom='';box.classList.add('dock');settle();if(o.onClose)o.onClose()}
   addEventListener('popstate',hide);
   wide.addEventListener('change',()=>{hide();settle()});
   addEventListener('scroll',()=>seen(),{passive:true});
@@ -698,7 +702,7 @@ const chat=makeChat({shop:false,sideOnly:true,title:()=>'💬 Chat con tienda',
   badge:n=>{$('cn').textContent=n;$('cn').hidden=!n},
   send:async(text,img)=>{const token=S.token,d=await call('chat',{text,img,msg:chat.since()});if(S.token===token)chat.feed(d.msgs)},
   photo:async id=>(await call('chat',{foto:id})).data,
-  onOpen:()=>{sync()}
+  onOpen:()=>{navMark('chat');sync()},onClose:()=>navMark(view)
 });
 $('chatbtn').hidden=!API;$('chatbtn').onclick=()=>chat.show();
 let syncing=false,again=false,soon,link='',pushKey='';
@@ -750,6 +754,7 @@ async function sync(){
       S.since=d.seq;link=d.link;pushKey=d.pushKey;persist();
       chat.feed(d.msgs);
       if(changed){render();header()}
+      if(news)chime();
       if(news)toast(news===1?'🔔 Te anotaron algo nuevo':'🔔 Te anotaron '+news+' cosas nuevas');
       if(Object.keys(S.dirty).length)again=true;
     }while(again);
