@@ -145,7 +145,6 @@ body.side nav,body.side #toast{right:var(--cw)}body.side .chat.dock .big{visibil
     <p class="sub" id="note" style="margin:8px 0 0;font-size:14px" hidden></p>
     <div id="rows"></div>
     <button type="button" id="more" style="width:100%;margin-top:8px">+ Otro tono, talla o referencia</button>
-    <label for="cat">Sección</label><select id="cat"></select>
     <div class="row" style="margin-top:12px"><button type="button" id="cancel">Cancelar</button><button class="pri">Guardar</button></div>
   </form>
   <div id="queue" class="sub" style="text-align:center"></div>
@@ -195,9 +194,6 @@ let S={items:[],day:''};
 try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&Array.isArray(d.items))S=d}catch(e){}
 function save(){changed();setTimeout(notify,0);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('⚠️ Este navegador no está guardando la lista')}}
 
-const CATS=[['Uñas',/esmalte|uña|lima|removedor|acriilic|acrilic/],['Maquillaje',/labial|maquillaje|polvo|base|rubor|pestañ|delineador|sombra|corrector|brillo|cejas|brocha/],['Cabello',/shampoo|champu|capilar|cabello|tinte|keratina|acondicionador|cepillo|peinilla|moña|balaca|gel\b|cera\b/],['Piel',/crema|locion|loción|serum|sérum|protector|facial|jabon|jabón|mascarilla|desodorante|perfume/],['Ropa y gorras',/camis|blusa|pantalon|pantalón|jean|media|ropa|vestido|brasier|panty|boxer|bóxer|gorra|short|falda|buzo|pijama/],['Bolsos y carteras',/bolso|cartera|billetera|morral|maleta|canguro|monedero/],['Bisutería y relojes',/arete|collar|pulsera|anillo|cadena|reloj|bisuter|topo|candonga/],['Regalos y peluches',/peluche|globo|bolsa de regalo|bolsas de regalo|regalo|moño|vela|empaque/],['Termos',/termo|botella|vaso|mug|pocillo/],['Papelería e impresión',/papel|resma|tinta|toner|tóner|opalina|adhesivo|cuaderno|lapicero|lapiz|lápiz|marcador|cartulina|colbon|cinta|sobre/]];
-const catOf=t=>(CATS.find(c=>c[1].test(t.toLowerCase()))||['Otros'])[0];
-[...CATS.map(c=>c[0]),'Otros'].forEach(c=>$('cat').add(new Option(c,c)));
 
 const W={cero:0,un:1,uno:1,una:1,dos:2,tres:3,cuatro:4,cinco:5,seis:6,siete:7,ocho:8,nueve:9,diez:10,once:11,doce:12,trece:13,catorce:14,quince:15,'dieciséis':16,dieciseis:16,diecisiete:17,dieciocho:18,diecinueve:19,veinte:20,veinticinco:25,treinta:30,cuarenta:40,cincuenta:50,cien:100};
 const NUM='(\\d+|'+Object.keys(W).sort((a,b)=>b.length-a.length).join('|')+')(?![\\p{L}\\d])';
@@ -293,7 +289,6 @@ function openForm(p){
   $('name').value=p.name;$('rows').textContent='';
   const refs=editId?[p.ref||'']:p.rows?[]:split(p.ref);
   if(p.rows&&!editId)p.rows.forEach(r=>addRow(r.ref));else refs.forEach(r=>addRow(r));
-  $('cat').value=p.cat||catOf(p.name);
   $('queue').textContent=pending.length?'Después de guardar siguen '+pending.length+' más':'';
   $('form').scrollIntoView({block:'nearest'});
 }
@@ -306,7 +301,6 @@ function closeForm(){editId=null;$('queue').textContent='';if(pending.length)ope
 $('go').onclick=()=>rec?rec.stop():fromText($('free').value);
 $('free').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();fromText($('free').value)}};
 $('cancel').onclick=closeForm;
-$('name').oninput=()=>$('cat').value=catOf($('name').value);
 $('form').onsubmit=e=>{
   e.preventDefault();
   const name=$('name').value.trim();if(!name){$('name').focus();return}
@@ -314,7 +308,7 @@ $('form').onsubmit=e=>{
   const filled=rows.filter(r=>r.ref);rows=filled.length?filled:rows.slice(0,1);
   const was=editId;let merged=false;
   rows.forEach((r,n)=>{
-    const d={name,cat:$('cat').value,...r},mine=was&&n===0;
+    const d={name,...r},mine=was&&n===0;
     const old=S.items.find(i=>mine?i.id===was:!i.done&&full(i).toLowerCase()===full(d).toLowerCase());
     if(old){
       if(!mine)merged=true;
@@ -370,10 +364,9 @@ const full=i=>i.name+(i.ref?' · '+i.ref:'');
 const open=()=>S.items.filter(i=>!i.done);
 function listText(){
   let out='🛒 Las compras'+(S.biz?' de '+S.biz:'')+'\n';
-  groups(open()).forEach(([c,l])=>{out+='\n*'+c+'*\n';l.forEach(i=>out+='• '+full(i)+'\n')});
+  open().forEach(i=>out+='• '+full(i)+'\n');
   return out;
 }
-function groups(list){const g={};list.forEach(i=>(g[i.cat]=g[i.cat]||[]).push(i));return Object.entries(g).sort((a,b)=>a[0].localeCompare(b[0]))}
 
 function render(){
   const o=open();renderProgress();
@@ -381,9 +374,8 @@ function render(){
   $('sub').textContent=o.length?'Tienes '+o.length+(o.length===1?' cosa pendiente':' cosas pendientes'):'No tienes nada pendiente';
   const L=$('list');L.textContent='';
   if(!o.length)L.append(el('p','empty','Lista vacía 🎉'));
-  groups(o).forEach(([c,l])=>{
-    L.append(el('h2','',c));
-    const same={};l.forEach(i=>{const k=i.name.toLowerCase();(same[k]=same[k]||[]).push(i)});
+  {
+    const same={};o.forEach(i=>{const k=i.name.toLowerCase();(same[k]=same[k]||[]).push(i)});
     Object.values(same).forEach(items=>{
       const card=el('div','card'),many=items.length>1||!!items[0].ref;
       if(many)card.append(el('b','name',items[0].name));
@@ -399,7 +391,7 @@ function render(){
       });
       L.append(card);
     });
-  });
+  }
   const D=$('done');D.textContent='';
   const done=S.items.filter(i=>i.done).sort((a,b)=>b.done-a.done);
   if(!done.length)D.append(el('p','empty','Aquí queda lo que ya compraste'));
