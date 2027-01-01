@@ -185,6 +185,7 @@ body.side nav,body.side #toast{right:var(--cw)}body.side .chat.dock .big{visibil
   <button id="chatbtn" type="button" hidden>💬 Chat <span class="badge" id="cn" hidden></span></button>
 </div></nav>
 <script src="config.js"></script>
+<script src="autocompletar.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const KEY='las-compras-v1';
@@ -271,11 +272,16 @@ function parse(text){
 }
 
 let pending=[],editId=null;
+// sugerencias: lo más escrito primero y lo que ya está en la lista o en comprado, por negocio
+const mem=f=>Autocompletar.memoria((S.user||'local')+':'+f);
+const names=()=>[...mem('producto').lista(),...S.items.map(i=>i.name)];
+const refs=()=>{const n=Autocompletar.sin($('name').value);return[...S.items.filter(i=>Autocompletar.sin(i.name)===n).map(i=>i.ref),...mem('ref').lista(),...S.items.map(i=>i.ref)]};
+Autocompletar.vincular($('free'),names);Autocompletar.vincular($('name'),names);
 function addRow(ref){
   const v=el('div','vr'),top=el('div','top'),r=el('input','ref'),x=el('button','x','✕');
   r.placeholder='Tono, talla o ref.';r.value=ref||'';r.autocomplete='off';r.setAttribute('aria-label',r.placeholder);
   x.type='button';x.setAttribute('aria-label','Quitar fila');x.onclick=()=>{v.remove();if(!$('rows').children.length)addRow()};
-  top.append(r,x);v.append(top);$('rows').append(v);return r;
+  top.append(r,x);v.append(top);$('rows').append(v);Autocompletar.vincular(r,refs);return r;
 }
 $('more').onclick=()=>addRow().focus();
 // "Tono 2, 3 y 5" -> una fila por cada uno
@@ -306,6 +312,7 @@ $('form').onsubmit=e=>{
   const name=$('name').value.trim();if(!name){$('name').focus();return}
   let rows=[...document.querySelectorAll('.vr')].map(v=>({ref:v.querySelector('.ref').value.trim(),left:'',buy:''}));
   const filled=rows.filter(r=>r.ref);rows=filled.length?filled:rows.slice(0,1);
+  mem('producto').guardar(name);rows.forEach(r=>mem('ref').guardar(r.ref));
   const was=editId;let merged=false;
   rows.forEach((r,n)=>{
     const d={name,...r},mine=was&&n===0;
